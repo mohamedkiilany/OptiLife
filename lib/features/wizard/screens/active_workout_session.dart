@@ -1,40 +1,163 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:optilife_app/core/models/workout.dart';
+import 'package:optilife_app/core/router/app_router.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
 import 'package:optilife_app/features/wizard/widgets/whatcanidowidgets.dart';
 
 class ActiveWorkoutSession extends StatefulWidget {
-  const ActiveWorkoutSession({super.key});
+  const ActiveWorkoutSession({
+    super.key,
+    required this.exercises,
+    this.initialIndex = 0,
+  });
+
+  final List<Workout> exercises;
+  final int initialIndex;
 
   @override
   State<ActiveWorkoutSession> createState() => _ActiveWorkoutSessionState();
 }
 
 class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
-  int seconds = 60;
+  late List<Workout> exercises;
+  late int currentIndex;
+  int remainingSeconds = 0;
+  bool isRunning = false;
+  bool isFinished = false;
   Timer? timer;
 
+  @override
+  void initState() {
+    super.initState();
+    exercises = widget.exercises;
+    currentIndex = widget.initialIndex;
+    if (exercises.isNotEmpty) {
+      remainingSeconds = _durationInSeconds(exercises[currentIndex]);
+    }
+  }
+
+  int _durationInSeconds(Workout exercise) =>
+      (exercise.durationMinutes * 60).round();
+
+  String _formatTime(int totalSeconds) {
+    final mins = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+    final secs = (totalSeconds % 60).toString().padLeft(2, '0');
+    return '$mins:$secs';
+  }
+
   void startTimer() {
+    if (exercises.isEmpty || isFinished) return;
     if (timer != null && timer!.isActive) return;
 
-    timer = Timer.periodic(Duration(seconds: 1), (t) {
-      if (seconds > 0) {
-        setState(() {
-          seconds--;
-        });
+    setState(() => isRunning = true);
+
+    timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (remainingSeconds > 1) {
+        setState(() => remainingSeconds--);
       } else {
-        t.cancel();
+        if (currentIndex < exercises.length - 1) {
+          setState(() {
+            currentIndex++;
+            remainingSeconds = _durationInSeconds(exercises[currentIndex]);
+          });
+        } else {
+          t.cancel();
+          setState(() {
+            remainingSeconds = 0;
+            isRunning = false;
+            isFinished = true;
+          });
+          _showWorkoutCompletedDialog();
+        }
       }
     });
   }
 
-  void resetTimer() {
+  void pauseTimer() {
     timer?.cancel();
+    setState(() => isRunning = false);
+  }
 
+  void togglePlayPause() {
+    if (isRunning) {
+      pauseTimer();
+    } else {
+      startTimer();
+    }
+  }
+
+  void resetTimer() {
+    if (exercises.isEmpty) return;
+    timer?.cancel();
     setState(() {
-      seconds = 60;
+      isRunning = false;
+      isFinished = false;
+      remainingSeconds = _durationInSeconds(exercises[currentIndex]);
     });
+  }
+
+  void nextExercise() {
+    if (currentIndex < exercises.length - 1) {
+      final wasRunning = isRunning;
+      timer?.cancel();
+      setState(() {
+        currentIndex++;
+        isFinished = false;
+        isRunning = false;
+        remainingSeconds = _durationInSeconds(exercises[currentIndex]);
+      });
+      if (wasRunning) startTimer();
+    } else {
+      timer?.cancel();
+      if (mounted) {
+        context.go(AppRouter.home);
+      }
+    }
+  }
+
+  void previousExercise() {
+    if (currentIndex > 0) {
+      final wasRunning = isRunning;
+      timer?.cancel();
+      setState(() {
+        currentIndex--;
+        isFinished = false;
+        isRunning = false;
+        remainingSeconds = _durationInSeconds(exercises[currentIndex]);
+      });
+      if (wasRunning) startTimer();
+    }
+  }
+
+  void add15Seconds() {
+    if (exercises.isEmpty || isFinished) return;
+    setState(() => remainingSeconds += 15);
+  }
+
+  void _showWorkoutCompletedDialog() {
+    if (!mounted) return;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Workout Completed!'),
+        content: const Text(
+          "Great job finishing all exercises in today's plan.",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              context.go(AppRouter.home);
+            },
+            child: const Text('Done'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -45,13 +168,25 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
 
   @override
   Widget build(BuildContext context) {
+    if (exercises.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Active Workout')),
+        body: const Center(child: Text('No exercises found in your plan.')),
+      );
+    }
+
+    final currentExercise = exercises[currentIndex];
+
     return Scaffold(
       backgroundColor: const Color(0xFFFAF8FF),
       appBar: AppBar(
-        title: Text('ex'),
+        title: Text('Exercise ${currentIndex + 1} / ${exercises.length}'),
         centerTitle: true,
         actions: [
-          IconButton(onPressed: () {}, icon: Icon(Icons.volume_up_rounded)),
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.volume_up_rounded),
+          ),
         ],
       ),
       body: SafeArea(
@@ -68,13 +203,15 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
                           height: 250,
+                          width: double.infinity,
                           decoration: BoxDecoration(
-                            image: DecorationImage(
+                            borderRadius: BorderRadius.circular(10),
+                            image: const DecorationImage(
                               fit: BoxFit.cover,
-
                               image: NetworkImage(
                                 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLY6Nhvk3YYZJtn7Fg98QgYTXd5ZHPhBHGLF-jH9KzxQ&s=10',
                               ),
@@ -82,59 +219,42 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
-                            spacing: 100,
                             children: [
                               conicontext(
-                                colort: Color(0xFFEAEDFF),
+                                colort: const Color(0xFFEAEDFF),
                                 iconcolor: AppColors.primaryTeal,
                                 ic: Icons.circle,
-                                text: 'SET TRACKER',
+                                text:
+                                    'MOVE ${currentIndex + 1} OF ${exercises.length}',
                               ),
-
-                              // CircleAvatar(
-                              //   radius: 20,
-                              //   child: IconButton(
-                              //     onPressed: () {},
-                              //     icon: Icon(Icons.info),
-                              //   ),
-                              // ),
                             ],
                           ),
                         ),
-                        Column(
-                          children: [
-                            SizedBox(height: 10),
-                            // Row(
-                            //   crossAxisAlignment: CrossAxisAlignment.baseline,
-                            //   children: [
-                            //     Text(
-                            //       'Glute Bridge Holds',
-                            //       style: TextStyle(
-                            //         fontWeight: FontWeight.bold,
-                            //         fontSize: 23,
-                            //       ),
-                            //     ),
-                            //     // conicontext(colort: Color(0xFFEAEDFF),iconcolor: AppColors.darkGreen,
-                            //     //   ic: Icons.accessibility,
-                            //     //   text: 'Glutes • Core',
-                            //     // ),
-                            //   ],
-                            // ),
-                            SizedBox(height: 5),
-                            Text(
-                              'Squeeze glutes actively at top lock. Maintainneutral ribs and pelvis without hyperextending the lumbar spine.',
-                              style: TextStyle(fontSize: 14),
-                            ),
-                          ],
+                        const SizedBox(height: 12),
+                        Text(
+                          currentExercise.name,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 22,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          currentExercise.instructions,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.black87,
+                            height: 1.4,
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ),
 
-                SizedBox(height: 30),
+                const SizedBox(height: 24),
 
-                // Simple Timer
+                // Timer Card
                 Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
@@ -149,50 +269,66 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [Text('SET TRACKER'), Text('TARGET WORK')],
+                          children: [
+                            Text(
+                              'MET: ${currentExercise.met}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              'TARGET: ${currentExercise.durationMinutes.toStringAsFixed(0)} MIN',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-
                       Text(
-                        '00:${seconds.toString().padLeft(2, '0')}',
-                        style: TextStyle(
-                          fontSize: 40,
+                        _formatTime(remainingSeconds),
+                        style: const TextStyle(
+                          fontSize: 44,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      SizedBox(height: 15),
-
-                      ElevatedButton(
-                        onPressed: startTimer,
-                        child: Text('Start'),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ElevatedButton(
+                            onPressed: isRunning ? pauseTimer : startTimer,
+                            child: Text(isRunning ? 'Pause' : 'Start'),
+                          ),
+                          const SizedBox(width: 12),
+                          ElevatedButton(
+                            onPressed: resetTimer,
+                            child: const Text('Reset'),
+                          ),
+                        ],
                       ),
-
-                      ElevatedButton(
-                        onPressed: resetTimer,
-                        child: Text('Reset'),
-                      ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                       Padding(
                         padding: const EdgeInsets.all(15.0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             InkWell(
-                              onTap: () {},
+                              onTap: add15Seconds,
                               child: conicontext(
-                                colort: Color(0xFFEAEDFF),
+                                colort: const Color(0xFFEAEDFF),
                                 iconcolor: AppColors.darkGreen,
                                 ic: Icons.timer_3_rounded,
                                 text: '+15s Rest ',
                               ),
                             ),
                             InkWell(
-                              onTap: () {},
+                              onTap: nextExercise,
                               child: conicontext(
-                                colort: Color(0xFFEAEDFF),
+                                colort: const Color(0xFFEAEDFF),
                                 iconcolor: AppColors.darkGreen,
                                 ic: Icons.skip_next_rounded,
-                                text: 'Skip to Rest',
+                                text: 'Next Exercise',
                               ),
                             ),
                           ],
@@ -201,45 +337,70 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
                     ],
                   ),
                 ),
-                SizedBox(height: 10),
+
+                const SizedBox(height: 16),
+
+                // Controls
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     InkWell(
-                      onTap: () {},
+                      onTap: currentIndex > 0 ? previousExercise : null,
                       child: CircleAvatar(
                         radius: 30,
+                        backgroundColor: currentIndex > 0
+                            ? null
+                            : Colors.grey.shade300,
                         child: Icon(
                           Icons.skip_previous_rounded,
-                          color: Colors.black,
+                          color: currentIndex > 0 ? Colors.black : Colors.grey,
                         ),
                       ),
                     ),
                     InkWell(
-                      onTap: () {},
+                      onTap: togglePlayPause,
                       child: CircleAvatar(
                         backgroundColor: const Color.fromARGB(255, 32, 198, 38),
                         radius: 40,
-                        child: Icon(Icons.pause, color: Colors.white),
+                        child: Icon(
+                          isRunning ? Icons.pause : Icons.play_arrow_rounded,
+                          color: Colors.white,
+                          size: 36,
+                        ),
                       ),
                     ),
                     InkWell(
-                      onTap: () {},
+                      onTap: currentIndex < exercises.length - 1
+                          ? nextExercise
+                          : null,
                       child: CircleAvatar(
                         radius: 30,
+                        backgroundColor: currentIndex < exercises.length - 1
+                            ? null
+                            : Colors.grey.shade300,
                         child: Icon(
                           Icons.skip_next_rounded,
-                          color: Colors.black,
+                          color: currentIndex < exercises.length - 1
+                              ? Colors.black
+                              : Colors.grey,
                         ),
                       ),
                     ),
                   ],
                 ),
+
+                const SizedBox(height: 12),
+
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.switch_account_rounded),
-                    Text('Difficulty or Knee Discomfort?'),
-                    TextButton(onPressed: () {}, child: Text('Swap Exercise')),
+                    const Icon(Icons.switch_account_rounded),
+                    const SizedBox(width: 6),
+                    const Text('Difficulty or Knee Discomfort?'),
+                    TextButton(
+                      onPressed: nextExercise,
+                      child: const Text('Skip Exercise'),
+                    ),
                   ],
                 ),
               ],
