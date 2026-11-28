@@ -198,7 +198,6 @@ class FoodAvaialbility extends StatelessWidget {
                     onPressed: () async {
                       if (context.read<SelectionCubit>().state.category ==
                           null) {
-                        
                         return;
                       }
                       final user = FirebaseAuth.instance.currentUser!;
@@ -222,7 +221,7 @@ class FoodAvaialbility extends StatelessWidget {
                           user.uid,
                           profile,
                         );
-                        if (context.mounted) context.go(AppRouter.home);
+                        if (context.mounted) context.go(AppRouter.generate);
                       } catch (_) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -233,7 +232,7 @@ class FoodAvaialbility extends StatelessWidget {
                         }
                       }
 
-                      // context.go(AppRouter.home);      
+                      // context.go(AppRouter.home);
                     },
                   ),
                 ],

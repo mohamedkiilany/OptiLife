@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:optilife_app/core/theme/app_colors.dart';
 
 enum GenerationRowStatus { complete, active, waiting }
 
@@ -19,7 +20,7 @@ class GenerationChecklistCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .08), blurRadius: 12, offset: const Offset(0, 4))]),
+      decoration: BoxDecoration(color: AppColors.bgLight, borderRadius: BorderRadius.circular(18), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .08), blurRadius: 12, offset: const Offset(0, 4))]),
       child: Column(
         children: [
           for (var i = 0; i < items.length; i++) ...[
@@ -54,19 +55,19 @@ class _GenerationRow extends StatelessWidget {
           Container(
             width: 24,
             height: 24,
-            decoration: BoxDecoration(color: isComplete ? const Color(0xFF20C765) : isActive ? const Color(0xFFB5F2E9) : const Color(0xFFEEF0F5), shape: BoxShape.circle),
+            decoration: BoxDecoration(color: isComplete ? const Color.fromARGB(255, 3, 109, 77) : isActive ? const Color(0xFFB5F2E9) : const Color(0xFFEEF0F5), shape: BoxShape.circle),
             child: Icon(isComplete ? Icons.check : isActive ? Icons.refresh : Icons.schedule, size: 16, color: isComplete ? Colors.white : isActive ? const Color(0xFF00786A) : const Color(0xFF9AA49A)),
           ),
           const SizedBox(width: 9),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(item.title, style: TextStyle(fontSize: 12, color: ink, fontWeight: FontWeight.w700)),
+              Text(item.title, style: TextStyle(fontSize: 14, color: ink, fontWeight: FontWeight.w700)),
               if (item.tag != null) ...[
                 const SizedBox(height: 3),
-                Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: isActive ? const Color(0xFFD3F8F1) : const Color(0xFFE5E9FA), borderRadius: BorderRadius.circular(10)), child: Text(item.tag!, style: TextStyle(fontSize: 10, color: ink, fontWeight: FontWeight.w600))),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: isActive ? const Color(0xFFD3F8F1) : const Color(0xFFE5E9FA), borderRadius: BorderRadius.circular(10)), child: Text(item.tag!, style: TextStyle(fontSize: 12, color: ink, fontWeight: FontWeight.w600))),
               ],
               const SizedBox(height: 2),
-              Text(item.detail, style: TextStyle(fontSize: 11, height: 1.25, color: isComplete || isActive ? const Color(0xFF536253) : const Color(0xFF9AA49A))),
+              Text(item.detail, style: TextStyle(fontSize: 12, height: 1.25, color: isComplete || isActive ? AppColors.muted : const Color(0xFF9AA49A))),
             ]),
           ),
         ],

@@ -220,8 +220,8 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              conicontext(
-                                colort: const Color(0xFFEAEDFF),
+                              CanIdoText(
+                                colort: Color(0xFFEAEDFF),
                                 iconcolor: AppColors.primaryTeal,
                                 ic: Icons.circle,
                                 text:

@@ -56,18 +56,26 @@ class _CategoryChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: isSelected
+              ? const Color.fromARGB(255, 0, 106, 62)
+              : AppColors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: AppColors.badge,
-          ),
+          border: Border.all(color: AppColors.badge),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted)),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+
+                color: isSelected ? AppColors.white : AppColors.muted,
+              ),
+            ),
             const SizedBox(width: 6),
-            SelectionMarker(selected: isSelected),
+            // SelectionMarker(selected: isSelected),
           ],
         ),
       ),

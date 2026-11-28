@@ -21,7 +21,7 @@ abstract final class SelectionStyle {
 class SelectionMarker extends StatelessWidget {
   const SelectionMarker({super.key, required this.selected});
 
-  static const double size = 25;
+  static const double size = 30;
   final bool selected;
 
   @override
@@ -35,12 +35,12 @@ class SelectionMarker extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(
               color: const Color.fromARGB(255, 13, 167, 18),
-              width: 2,
+              width: 3,
             ),
           )
-        : BoxDecoration(color: AppColors.white),
+        : null,
     child: AnimatedSwitcher(
-      duration: const Duration(milliseconds: 160),
+      duration: const Duration(milliseconds: 1500),
       transitionBuilder: (child, animation) => ScaleTransition(
         scale: animation,
         child: FadeTransition(opacity: animation, child: child),
@@ -50,7 +50,7 @@ class SelectionMarker extends StatelessWidget {
               Icons.check,
               key: ValueKey('selected'),
               color: Color.fromARGB(255, 13, 167, 18),
-              size: 15,
+              size: 20,
             )
           : const SizedBox(key: ValueKey('unselected')),
     ),
