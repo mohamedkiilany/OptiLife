@@ -12,6 +12,7 @@ import 'package:optilife_app/features/home/presentation/widgets/quick_solvers_se
 import 'package:optilife_app/features/home/presentation/widgets/recovery_tip_card.dart';
 import 'package:optilife_app/features/home/presentation/widgets/todays_constraints_card.dart';
 import 'package:optilife_app/features/home/presentation/widgets/todays_meals_section.dart';
+import 'package:optilife_app/features/progress/data/progress_repository.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -43,11 +44,19 @@ class HomePage extends StatelessWidget {
                     text: _formattedDate,
                     textColor: AppColors.darkGreen,
                   ),
-                  InfoChip(
-                    icon: Icons.local_fire_department,
-                    iconColor: Color(0xFFEF9900),
-                    text: '6-Day Streak',
-                    textColor: Color(0xFF855300),
+                  StreamBuilder<int>(
+                    stream: ProgressRepository().currentStreak(),
+                    builder: (context, snap) {
+                      final streak = snap.data ?? 0;
+                      return InfoChip(
+                        icon: Icons.local_fire_department,
+                        iconColor: const Color(0xFFEF9900),
+                        text: streak == 0
+                            ? 'Start a streak'
+                            : '$streak-Day Streak',
+                        textColor: const Color(0xFF855300),
+                      );
+                    },
                   ),
                 ],
               ),

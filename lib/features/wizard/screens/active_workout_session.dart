@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
+import 'package:optilife_app/features/progress/data/progress_repository.dart';
 import 'package:optilife_app/features/wizard/widgets/whatcanidowidgets.dart';
 
 class ActiveWorkoutSession extends StatefulWidget {
@@ -25,6 +26,7 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
         });
       } else {
         t.cancel();
+        ProgressRepository().markToday('workout');
       }
     });
   }

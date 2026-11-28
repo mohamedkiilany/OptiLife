@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:optilife_app/core/models/meal.dart';
 import 'package:optilife_app/features/home/presentation/widgets/meal_detail_components.dart';
+import 'package:optilife_app/features/progress/data/progress_repository.dart';
 
 class MealDetailsPage extends StatefulWidget {
   const MealDetailsPage({
@@ -460,6 +461,7 @@ class _MealDetailsPageState extends State<MealDetailsPage> {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: () {
+                      ProgressRepository().markToday('meals');
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: green,
