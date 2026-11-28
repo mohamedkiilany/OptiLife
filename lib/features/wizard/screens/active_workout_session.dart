@@ -170,8 +170,14 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
   Widget build(BuildContext context) {
     if (exercises.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Active Workout')),
-        body: const Center(child: Text('No exercises found in your plan.')),
+        appBar: AppBar(
+          title: const Text('Active Workout',style: TextStyle(fontWeight: FontWeight.bold),),
+          leading: IconButton(
+            onPressed: () => context.go(AppRouter.main),
+            icon: Icon(Icons.arrow_back),
+          ),
+        ),
+        body: const Center(child: Text('No exercises found in your plan.',style: TextStyle(fontSize: 20,fontWeight: FontWeight.bold,color: AppColors.darkText))),
       );
     }
 
@@ -315,7 +321,7 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
                           children: [
                             InkWell(
                               onTap: add15Seconds,
-                              child: conicontext(
+                              child: CanIdoText(
                                 colort: const Color(0xFFEAEDFF),
                                 iconcolor: AppColors.darkGreen,
                                 ic: Icons.timer_3_rounded,
@@ -324,7 +330,7 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
                             ),
                             InkWell(
                               onTap: nextExercise,
-                              child: conicontext(
+                              child: CanIdoText(
                                 colort: const Color(0xFFEAEDFF),
                                 iconcolor: AppColors.darkGreen,
                                 ic: Icons.skip_next_rounded,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
 import 'package:optilife_app/features/home/presentation/pages/fridge_scanner_page.dart';
 import 'package:optilife_app/features/home/presentation/widgets/quick_solver_card.dart';
-import 'package:optilife_app/features/home/presentation/widgets/schedule_banner.dart';
+
 
 class QuickSolversSection extends StatelessWidget {
   const QuickSolversSection({super.key});
@@ -71,8 +71,8 @@ class QuickSolversSection extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          ScheduleBanner(onAdjust: () {}),
+          // const SizedBox(height: 12),
+          // ScheduleBanner(onAdjust: () {}),
         ],
       ),
     );

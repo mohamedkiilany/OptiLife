@@ -47,6 +47,7 @@ class AppRouter {
   static const String timer = '/timer';
   static const String main = '/main';
   static const String setting = '/setting';
+  // static const String active = '/active';
 
   static final GoRouter router = GoRouter(
     initialLocation: splash,
@@ -122,6 +123,7 @@ class AppRouter {
       ),
       GoRoute(path: main, builder: (context, state) => MainScreen()),
       GoRoute(path: setting, builder: (context, state) => Settings()),
+      // GoRoute(path: active, builder: (context, state) => ActiveWorkoutSession(exercises:,)),
     ],
   );
 }

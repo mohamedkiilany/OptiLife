@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:optilife_app/core/constants/test_data.dart';
 import 'package:optilife_app/core/models/meal.dart';
 import 'package:optilife_app/core/models/meal_plan.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
@@ -53,9 +52,14 @@ class TodaysMealsSection extends StatelessWidget {
           child: BlocBuilder<UserPlanCubit, UserPlanState>(
             builder: (context, state) {
               MealPlan mealPlan = state.plan!.mealPlan;
-              List<Meal> meals = [mealPlan.breakfast,mealPlan.lunch , mealPlan.snack,mealPlan.dinner];
+              List<Meal> meals = [
+                mealPlan.breakfast,
+                mealPlan.lunch,
+                mealPlan.snack,
+                mealPlan.dinner,
+              ];
               return ListView.separated(
-                separatorBuilder: (context, index) => SizedBox(width: 10,),
+                separatorBuilder: (context, index) => SizedBox(width: 10),
                 scrollDirection: Axis.horizontal,
                 itemCount: meals.length,
                 itemBuilder: (BuildContext context, int index) {
@@ -67,14 +71,12 @@ class TodaysMealsSection extends StatelessWidget {
                     calories: meals[index].calories,
                     onDetailsTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) =>  MealDetailsPage(meal: meals[index],
-                        ),
+                        builder: (_) => MealDetailsPage(meal: meals[index]),
                       ),
                     ),
-                  ) ;
+                  );
                 },
               );
-              
             },
           ),
         ),

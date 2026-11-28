@@ -7,7 +7,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:optilife_app/core/models/fridge_scan_result.dart';
 import 'package:optilife_app/core/services/gemini_scan_service.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
-import 'package:optilife_app/features/home/presentation/widgets/custom_button.dart';
 import 'package:optilife_app/features/home/presentation/widgets/info_chips.dart';
 import 'package:optilife_app/features/profile/data/profile_repository.dart';
 import 'package:optilife_app/features/profile/model/user_profile.dart';
@@ -100,41 +99,75 @@ class _FridgeScannerPageState extends State<FridgeScannerPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-      appBar: AppBar(title: const Text('What Can I Make?'), centerTitle: true),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            _imageBox(),
-            const SizedBox(height: 12),
-            CustomButton(
-              text: 'Take a Photo',
-              icon: Icons.camera_alt_outlined,
-              onTap: () => _pick(ImageSource.camera),
-            ),
-            const SizedBox(height: 8),
-            CustomButton(
-              text: 'Choose from Gallery',
-              icon: Icons.photo_library_outlined,
-              onTap: () => _pick(ImageSource.gallery),
-            ),
-            const SizedBox(height: 16),
-            if (_loading)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            if (_error != null) ...[
-              _errorBox(),
-              if (_image != null && !_loading)
-                TextButton.icon(
-                  onPressed: _scan,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Try again'),
+      appBar: AppBar(
+        title: const Text(
+          'Fridge Scanner',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+        centerTitle: true,
+        backgroundColor: AppColors.backgroundColor,
+        surfaceTintColor: Colors.transparent,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            children: [
+              const Text(
+                'Make something delicious',
+                style: TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.navy,
                 ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Scan what you have and find simple meals that fit your ingredients.',
+                style: TextStyle(color: AppColors.muted, height: 1.4),
+              ),
+              const SizedBox(height: 25),
+              _imageBox(),
+              const SizedBox(height: 25),
+              Row(
+                children: [
+                  Expanded(
+                    child: _sourceButton(
+                      'Take a photo',
+                      Icons.camera_alt_outlined,
+                      () => _pick(ImageSource.camera),
+                      primary: true,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _sourceButton(
+                      'Choose photo',
+                      Icons.photo_library_outlined,
+                      () => _pick(ImageSource.gallery),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (_loading)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              if (_error != null) ...[
+                _errorBox(),
+                if (_image != null && !_loading)
+                  TextButton.icon(
+                    onPressed: _scan,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Try again'),
+                  ),
+              ],
+              if (_result != null) ..._resultWidgets(_result!),
             ],
-            if (_result != null) ..._resultWidgets(_result!),
-          ],
+          ),
         ),
       ),
     );
@@ -142,21 +175,115 @@ class _FridgeScannerPageState extends State<FridgeScannerPage> {
 
   Widget _imageBox() {
     return Container(
-      height: 200,
+      height: 220,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        color: const Color(0xFFFFF4E5),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFF1E5D4)),
       ),
       clipBehavior: Clip.antiAlias,
       child: _image == null
-          ? const Center(
-              child: Text(
-                'Take a photo of your fridge\nor the ingredients you have',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.muted),
-              ),
+          ? Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.kitchen_outlined,
+                    color: Color(0xFF9A631B),
+                    size: 30,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Your ingredients, at a glance',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.navy,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                const Text(
+                  'Choose a clear photo of your fridge or food',
+                  style: TextStyle(color: AppColors.muted, fontSize: 12),
+                ),
+              ],
             )
-          : Image.file(_image!, fit: BoxFit.cover, width: double.infinity),
+          : Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.file(_image!, fit: BoxFit.cover),
+                Positioned(
+                  left: 12,
+                  bottom: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: .62),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.check_circle, color: Colors.white, size: 16),
+                        SizedBox(width: 6),
+                        Text(
+                          'Photo ready to scan',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _sourceButton(
+    String label,
+    IconData icon,
+    VoidCallback onTap, {
+    bool primary = false,
+  }) {
+    return SizedBox(
+      height: 54,
+      child: ElevatedButton.icon(
+        onPressed: _loading ? null : onTap,
+        icon: Icon(icon, size: 19),
+        label: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primary ? AppColors.darkGreen : Colors.white,
+          foregroundColor: primary ? Colors.white : AppColors.darkGreen,
+          disabledBackgroundColor: Colors.grey.shade300,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(
+              color: primary ? AppColors.darkGreen : const Color(0xFFDCE8E4),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -173,27 +300,95 @@ class _FridgeScannerPageState extends State<FridgeScannerPage> {
 
   List<Widget> _resultWidgets(FridgeScanResult r) {
     return [
-      const Text('Detected ingredients',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-      const SizedBox(height: 8),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: r.ingredients
-            .map((i) => InfoChip(
-                  icon: Icons.check_circle_outline,
-                  iconColor: AppColors.darkGreen,
-                  text: i,
-                  textColor: AppColors.darkGreen,
-                  backgroundColor: AppColors.selectedCardIcon,
-                ))
-            .toList(),
+      _sectionCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.inventory_2_outlined,
+                  color: AppColors.darkGreen,
+                ),
+                const SizedBox(width: 9),
+                const Expanded(
+                  child: Text(
+                    'Ingredients found',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                      color: AppColors.navy,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${r.ingredients.length}',
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            if (r.ingredients.isEmpty)
+              const Text(
+                'No ingredients detected. Try a brighter, clearer photo.',
+                style: TextStyle(color: AppColors.muted),
+              )
+            else
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: r.ingredients
+                    .map(
+                      (i) => InfoChip(
+                        icon: Icons.check_circle_outline,
+                        iconColor: AppColors.darkGreen,
+                        text: i,
+                        textColor: AppColors.darkGreen,
+                        backgroundColor: AppColors.selectedCardIcon,
+                      ),
+                    )
+                    .toList(),
+              ),
+          ],
+        ),
       ),
-      const SizedBox(height: 20),
-      const Text('You can make',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-      const SizedBox(height: 8),
-      if (r.recipes.isEmpty) const Text('No recipes found, try another photo.'),
+      const SizedBox(height: 18),
+      Row(
+        children: [
+          const Icon(Icons.restaurant_menu, color: Color(0xFFB87518)),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text(
+              'Meals you can make',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 19,
+                color: AppColors.navy,
+              ),
+            ),
+          ),
+          if (r.recipes.isNotEmpty)
+            Text(
+              '${r.recipes.length} ideas',
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      if (r.recipes.isEmpty)
+        _sectionCard(
+          child: const Text(
+            'No recipes found. Try another photo with more ingredients in view.',
+            style: TextStyle(color: AppColors.muted, height: 1.4),
+          ),
+        ),
       ...r.recipes.map(_recipeCard),
     ];
   }
@@ -203,13 +398,28 @@ class _FridgeScannerPageState extends State<FridgeScannerPage> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: Color(0xFFECEDE8)),
+        ),
         clipBehavior: Clip.antiAlias,
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
-            title: Text(m.name,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
+            tilePadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 8,
+            ),
+            title: Text(
+              m.name,
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                color: AppColors.navy,
+                fontSize: 16,
+              ),
+            ),
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Wrap(
@@ -237,7 +447,7 @@ class _FridgeScannerPageState extends State<FridgeScannerPage> {
                 ],
               ),
             ),
-            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Wrap(
@@ -260,15 +470,41 @@ class _FridgeScannerPageState extends State<FridgeScannerPage> {
               ),
               const SizedBox(height: 12),
               if (m.missingIngredients.isNotEmpty) ...[
-                Text('Missing: ${m.missingIngredients.join(', ')}',
-                    style: TextStyle(color: Colors.orange.shade800)),
+                Text(
+                  'Missing: ${m.missingIngredients.join(', ')}',
+                  style: TextStyle(color: Colors.orange.shade800),
+                ),
                 const SizedBox(height: 8),
               ],
-              Text(m.preparation),
+              const Text(
+                'HOW TO MAKE IT',
+                style: TextStyle(
+                  fontSize: 11,
+                  letterSpacing: 1,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.darkGreen,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                m.preparation,
+                style: const TextStyle(height: 1.5, color: AppColors.navy),
+              ),
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _sectionCard({required Widget child}) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: const Color(0xFFECEDE8)),
+    ),
+    child: child,
+  );
 }
