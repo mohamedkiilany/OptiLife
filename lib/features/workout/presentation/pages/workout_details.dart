@@ -1,90 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:optilife_app/core/models/workout.dart';
 import 'package:optilife_app/core/router/app_router.dart';
+import 'package:optilife_app/core/services/plan/user_plan_cubit.dart';
+import 'package:optilife_app/core/services/plan/user_plan_state.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
 
-class WorkoutDetailsPage extends StatefulWidget {
-  const WorkoutDetailsPage({super.key});
+class WorkoutDetailsPage extends StatelessWidget {
+  const WorkoutDetailsPage({
+    super.key,
+    this.weightKg = 70,
+    this.image = 'assets/images/workout_at_home.jpg',
+  });
 
-  @override
-  State<WorkoutDetailsPage> createState() => _WorkoutDetailsPageState();
-}
+  final double weightKg;
+  final String image;
 
-class _WorkoutDetailsPageState extends State<WorkoutDetailsPage> {
-  String image = 'assets/images/workout_at_home.jpg';
-  String title = '20-Min No-Jumper Full Body Flow';
-  String description =
-      'Targeted core, glute activation and shoulder stabilizers without waking up downstairs neighbors.';
-  int duration = 20;
-  String location = 'Home';
-  String equipmentLabel = 'No equipment';
-  int calories = 185;
-  bool quietMode = true;
-
-  String coachMessage = "Calibrated for Mohamed's 20m window & zero equipment.";
-
-  String impactLevel = 'Low Impact';
-  List<Map<String, dynamic>> muscles = [
-    {'name': 'Core', 'percent': 40},
-    {'name': 'Glutes', 'percent': 35},
-    {'name': 'Upper', 'percent': 25},
-  ];
-
-  List<Map<String, dynamic>> equipment = [
-    {'name': 'Floor Mat or Carpet', 'icon': Icons.self_improvement},
-    {'name': 'Water Bottle', 'icon': Icons.water_drop_outlined},
-    {'name': 'Barefoot Friendly', 'icon': Icons.check_circle_outline},
-  ];
-
-  List<Map<String, String>> exercises = [
-    {
-      'name': 'Cat-Cow Mobility Warmup',
-      'detail': '2 mins',
-      'tag': 'Gentle flow',
-      'image': 'assets/images/exercise_1.jpeg',
-    },
-    {
-      'name': 'Glute Bridge Holds',
-      'detail': '3 sets × 12 reps • 45s rest',
-      'tag': 'Glutes',
-      'image': 'assets/images/exercise_2.jpeg',
-    },
-    {
-      'name': 'Dead Bug Core Stabilizers',
-      'detail': '3 sets × 10 reps each',
-      'tag': 'Deep Core',
-      'image': 'assets/images/exercise_3.jpeg',
-    },
-    {
-      'name': 'Bird Dog Isometric Reach',
-      'detail': '3 sets × 10 reps each',
-      'tag': 'Stabilizers',
-      'image': 'assets/images/exercise_4.jpeg',
-    },
-    {
-      'name': "Child's Pose Decompression",
-      'detail': '2 mins',
-      'tag': 'Cool-down',
-      'image': 'assets/images/exercise_5.jpeg',
-    },
-  ];
-
-  String impactTitle = 'Zero Impact & Foot-Thud Protected';
-  String impactText =
-      '100% mat-level movements with zero jumping, making it completely silent for morning or late night sessions.';
-  String acousticLabel = 'Acoustic friendly';
-
-  bool isSaved = false;
-
-  Color navy = const Color(0xFF17243D);
-  Color green = const Color(0xFF16A34A);
-  Color teal = const Color(0xFF006A63);
-  Color lightBlue = const Color(0xFFE9EAFF);
-  List<Color> muscleColors = [
-    const Color(0xFF16A34A),
-    const Color(0xFF6FD3C6),
-    const Color(0xFFFFB84D),
-  ];
+  static const Color navy = Color(0xFF17243D);
+  static const Color green = Color(0xFF16A34A);
+  static const Color teal = Color(0xFF006A63);
+  static const Color lightBlue = Color(0xFFE9EAFF);
 
   @override
   Widget build(BuildContext context) {
@@ -95,10 +31,16 @@ class _WorkoutDetailsPageState extends State<WorkoutDetailsPage> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          onPressed: () => context.go(AppRouter.home),
-          icon: Icon(Icons.arrow_back, color: navy),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              context.go(AppRouter.home);
+            }
+          },
+          icon: const Icon(Icons.arrow_back, color: navy),
         ),
-        title: Text(
+        title: const Text(
           'Workout Details',
           style: TextStyle(
             fontSize: 20,
@@ -106,412 +48,243 @@ class _WorkoutDetailsPageState extends State<WorkoutDetailsPage> {
             color: navy,
           ),
         ),
-        actions: [
-          // IconButton(
-          //   onPressed: () {
-          //     setState(() {
-          //       isSaved = !isSaved;
-          //     });
-          //   },
-          // icon: Icon(
-          //   isSaved ? Icons.bookmark : Icons.bookmark_border,
-          //   color: navy,
-          // ),
-          // ),
-          // IconButton(
-          //   onPressed: () {},
-          //   icon: Icon(Icons.share_outlined, color: navy),
-          // ),
-        ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Stack(
+      body: BlocBuilder<UserPlanCubit, UserPlanState>(
+        builder: (context, state) {
+          if (state.status == UserPlanStatus.loading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final workoutPlan = state.plan?.workoutPlan;
+          if (workoutPlan == null) {
+            return const Center(child: Text('No workout plan available yet.'));
+          }
+
+          final int duration = workoutPlan.duration;
+          final List<Workout> exercises = workoutPlan.exercises;
+          final int estimatedCalories = exercises
+              .fold<double>(
+                0,
+                (sum, e) =>
+                    sum + (e.met * 3.5 * weightKg / 200) * e.durationMinutes,
+              )
+              .round();
+
+          return Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Image.asset(
-                        image,
-                        width: double.infinity,
-                        height: 290,
-                        fit: BoxFit.cover,
-                      ),
-                      Positioned(
-                        top: 12,
-                        right: 12,
-                        child: heroChip(Icons.play_circle_outline, 'Preview'),
-                      ),
-                      Positioned(
-                        left: 16,
-                        right: 16,
-                        bottom: 12,
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            heroChip(Icons.timer_outlined, '$duration min'),
-                            heroChip(Icons.home_outlined, location),
-                            heroChip(Icons.block, equipmentLabel),
-                            heroChip(
-                              Icons.local_fire_department_outlined,
-                              '$calories kcal',
+                      Stack(
+                        children: [
+                          Image.asset(
+                            image,
+                            width: double.infinity,
+                            height: 260,
+                            fit: BoxFit.cover,
+                          ),
+                          Positioned(
+                            left: 16,
+                            right: 16,
+                            bottom: 12,
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                _heroChip(
+                                  Icons.timer_outlined,
+                                  '$duration min',
+                                ),
+                                _heroChip(
+                                  Icons.local_fire_department_outlined,
+                                  '$estimatedCalories kcal',
+                                ),
+                                _heroChip(
+                                  Icons.fitness_center_outlined,
+                                  '${exercises.length} moves',
+                                ),
+                              ],
                             ),
-                            // if (quietMode)
-                            //   heroChip(Icons.volume_off, 'Quiet Mode'),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 8),
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: navy,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          description,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Colors.black54,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: lightBlue,
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Row(
-                            children: [
-                              // CircleAvatar(
-                              //   backgroundColor: const Color(0xFFCFF2DC),
-                              //   child: IconButton(
-                              //     onPressed: () => Navigator.pop(context),
-                              //     color: green,
-                              //     icon: Icon(Icons.chevron_left_outlined),
-                              //   ),
-                              // ),
-                              const SizedBox(width: 12),
-                              Expanded(
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 8),
+                            Text(
+                              workoutPlan.type,
+                              style: const TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
+                                color: navy,
+                              ),
+                            ),
+                            if (workoutPlan.circuitInstructions.isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: lightBlue,
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      'OptiLife Coach',
+                                    const Text(
+                                      'Circuit Instructions',
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.bold,
                                         color: green,
                                       ),
                                     ),
-                                    Text(
-                                      coachMessage,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: navy,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        whiteCard(
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    'MUSCLE INTENSITY FOCUS',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: navy,
-                                    ),
-                                  ),
-                                  Text(
-                                    impactLevel,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: green,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Row(
-                                  children: [
-                                    for (int i = 0; i < muscles.length; i++)
-                                      Expanded(
-                                        flex: muscles[i]['percent'],
-                                        child: Container(
-                                          height: 8,
-                                          color: muscleColors[i],
+                                    const SizedBox(height: 6),
+                                    for (final instruction
+                                        in workoutPlan.circuitInstructions)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 4,
+                                        ),
+                                        child: Text(
+                                          instruction,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            color: navy,
+                                            height: 1.4,
+                                          ),
                                         ),
                                       ),
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 12),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  for (int i = 0; i < muscles.length; i++)
-                                    Row(
-                                      children: [
-                                        Icon(
-                                          Icons.circle,
-                                          size: 10,
-                                          color: muscleColors[i],
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Text(
-                                          muscles[i]['name'],
-                                          style: TextStyle(color: navy),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          '${muscles[i]['percent']}%',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            color: muscleColors[i],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                ],
-                              ),
                             ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        whiteCard(
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'EQUIPMENT NEEDED',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: navy,
+                            const SizedBox(height: 24),
+                            Row(
+                              children: [
+                                const Text(
+                                  'Exercise Flow',
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    color: navy,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 12),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  for (var item in equipment)
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 8,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: lightBlue,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            item['icon'] ??
-                                                Icons.check_circle_outline,
-                                            size: 18,
-                                            color: green,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            item['name'],
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: navy,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: lightBlue,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    '${exercises.length} Moves',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black54,
                                     ),
-                                ],
-                              ),
-                            ],
-                          ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            for (int i = 0; i < exercises.length; i++)
+                              _exerciseCard(i, exercises[i]),
+                          ],
                         ),
-                        const SizedBox(height: 24),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10)],
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
                         Row(
                           children: [
+                            const Icon(Icons.timelapse, size: 18, color: green),
+                            const SizedBox(width: 6),
                             Text(
-                              'Exercise Flow',
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: navy,
-                              ),
+                              'Total Time: $duration min',
+                              style: const TextStyle(fontSize: 14, color: navy),
                             ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: lightBlue,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                '${exercises.length} Moves',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black54,
-                                ),
-                              ),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.local_fire_department_outlined,
+                              size: 18,
+                              color: teal,
                             ),
-                            const Spacer(),
-                            Icon(Icons.swap_calls, size: 18, color: green),
                             const SizedBox(width: 4),
                             Text(
-                              'Customize Order',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: green,
+                              '~$estimatedCalories kcal',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: teal,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
-                        for (int i = 0; i < exercises.length; i++)
-                          exerciseCard(i),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFD6F3EE),
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                impactTitle,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                  color: teal,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                impactText,
-                                style: TextStyle(fontSize: 13, color: teal),
-                              ),
-                            ],
-                          ),
-                        ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10)],
-            ),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.timelapse, size: 18, color: green),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Total Time: $duration min',
-                          style: TextStyle(fontSize: 14, color: navy),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: () => context.go(AppRouter.timer,extra: exercises),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: green,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(double.infinity, 54),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Icon(Icons.volume_off, size: 18, color: teal),
-                        const SizedBox(width: 6),
-                        Text(
-                          acousticLabel,
-                          style: TextStyle(fontSize: 14, color: teal),
-                        ),
-                      ],
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Start Workout',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.white,
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Icon(Icons.arrow_forward, size: 22),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: green,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(double.infinity, 54),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TextButton(
-                        onPressed: () => context.go(AppRouter.timer),
-                        child: Text(
-                          'Start Workout',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.white,
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 0),
-                      Icon(Icons.arrow_forward,size: 25,),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget heroChip(IconData icon, String text) {
+  Widget _heroChip(IconData icon, String text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -525,7 +298,7 @@ class _WorkoutDetailsPageState extends State<WorkoutDetailsPage> {
           const SizedBox(width: 4),
           Text(
             text,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
               color: navy,
@@ -536,85 +309,86 @@ class _WorkoutDetailsPageState extends State<WorkoutDetailsPage> {
     );
   }
 
-  Widget whiteCard(Widget child) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: child,
-    );
-  }
-
-  Widget exerciseCard(int index) {
-    Map<String, String> exercise = exercises[index];
+  Widget _exerciseCard(int index, Workout exercise) {
+    final String durationText = exercise.durationMinutes % 1 == 0
+        ? '${exercise.durationMinutes.toInt()} min'
+        : '${exercise.durationMinutes} min';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.asset(
-                  exercise['image']!,
-                  width: 56,
-                  height: 56,
-                  fit: BoxFit.cover,
-                ),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: lightBlue,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '${index + 1}',
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: navy,
               ),
-              Positioned(
-                top: 4,
-                left: 4,
-                child: CircleAvatar(
-                  radius: 9,
-                  backgroundColor: Colors.black54,
-                  child: Text(
-                    '${index + 1}',
-                    style: const TextStyle(fontSize: 10, color: Colors.white),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        exercise.name,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: navy,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      durationText,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: green,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
                 Text(
-                  exercise['name']!,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: navy,
+                  exercise.instructions,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Colors.black54,
+                    height: 1.35,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 6),
                 Text(
-                  exercise['detail']!,
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-                Text(
-                  exercise['tag']!,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: green,
+                  'Intensity: ${exercise.met} MET',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: teal,
                   ),
                 ),
               ],
             ),
           ),
-          // const Icon(Icons.swap_horiz, color: Colors.black54),
         ],
       ),
     );
