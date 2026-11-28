@@ -199,7 +199,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   children: [
                     Checkbox(
                       value: _acceptedTerms,
-                      activeColor: AppColors.primaryGreen,
+                      activeColor: AppColors.darkGreen,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(6),
                       ),
@@ -231,7 +231,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         ),
                         style: TextStyle(
                           fontSize: 16,
-                          color: Color(0xFF4B584D),
+                          color: AppColors.muted,
                         ),
                       ),
                     ),

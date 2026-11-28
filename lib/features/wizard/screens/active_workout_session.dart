@@ -84,7 +84,7 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             spacing: 100,
                             children: [
-                              conicontext(
+                              CanIdoText(
                                 colort: Color(0xFFEAEDFF),
                                 iconcolor: AppColors.primaryTeal,
                                 ic: Icons.circle,
@@ -179,7 +179,7 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
                           children: [
                             InkWell(
                               onTap: () {},
-                              child: conicontext(
+                              child: CanIdoText(
                                 colort: Color(0xFFEAEDFF),
                                 iconcolor: AppColors.darkGreen,
                                 ic: Icons.timer_3_rounded,
@@ -188,7 +188,7 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
                             ),
                             InkWell(
                               onTap: () {},
-                              child: conicontext(
+                              child: CanIdoText(
                                 colort: Color(0xFFEAEDFF),
                                 iconcolor: AppColors.darkGreen,
                                 ic: Icons.skip_next_rounded,

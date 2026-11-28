@@ -34,15 +34,15 @@ class _WhatCanDoState extends State<WhatCanDo> {
           ),
         ),
         centerTitle: true,
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: CircleAvatar(
-              radius: 16,
-              backgroundImage: AssetImage('assets/images/Profile.png'),
-            ),
-          ),
-        ],
+        // actions: const [
+        //   Padding(
+        //     padding: EdgeInsets.only(right: 16),
+        //     child: CircleAvatar(
+        //       radius: 16,
+        //       backgroundImage: AssetImage('assets/images/Profile.png'),
+        //     ),
+        //   ),
+        // ],
       ),
       body: SafeArea(
         top: false,

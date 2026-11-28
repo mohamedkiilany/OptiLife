@@ -329,321 +329,337 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: BlocBuilder<SelectionCubit, SelectionState>(
-          builder: (context, state) {
-            final authUser = FirebaseAuth.instance.currentUser;
-            final name = state.name?.isNotEmpty == true
-                ? state.name!
-                : (authUser?.displayName?.isNotEmpty == true
-                      ? authUser!.displayName!
-                      : 'Your profile');
-            final email = state.email?.isNotEmpty == true
-                ? state.email!
-                : (authUser?.email ?? 'Add your email');
-            final goal = state.goal ?? 'Choose a goal in your plan setup';
-            final minutes = state.availableMinutes;
-            final selectedDiet = state.dietPreferences.toList();
-            final items = <ProfileItem>[
-              ProfileItem(
-                Icons.schedule,
-                'TIME',
-                minutes == null ? 'Not set yet' : '$minutes minutes a day',
-              ),
-              ProfileItem(
-                Icons.place_outlined,
-                'LOCATION',
-                state.environments.isEmpty
-                    ? 'Not set yet'
-                    : state.environments.join(', '),
-              ),
-              ProfileItem(
-                Icons.fitness_center,
-                'EQUIPMENT',
-                state.equipment ?? 'Not set yet',
-              ),
-              ProfileItem(
-                Icons.savings_outlined,
-                'BUDGET',
-                state.budget ?? 'Not set yet',
-              ),
-              ProfileItem(
-                Icons.eco_outlined,
-                'DIET',
-                selectedDiet.isEmpty ? 'Not set yet' : selectedDiet.join(', '),
-              ),
-              ProfileItem(
-                Icons.block_outlined,
-                'DISLIKES & ALLERGIES',
-                state.dislikedFoods.isEmpty
-                    ? 'None added'
-                    : state.dislikedFoods.join(', '),
-              ),
-              ProfileItem(
-                Icons.monitor_heart_outlined,
-                'BASELINE',
-                state.fitnessLevel ?? 'Not set yet',
-              ),
-            ];
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Colors.white, Color(0xFFEAF9F1)],
+    return Padding(
+      padding: const EdgeInsets.all(2),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          child: BlocBuilder<SelectionCubit, SelectionState>(
+            builder: (context, state) {
+              final authUser = FirebaseAuth.instance.currentUser;
+              final name = state.name?.isNotEmpty == true
+                  ? state.name!
+                  : (authUser?.displayName?.isNotEmpty == true
+                        ? authUser!.displayName!
+                        : 'Your profile');
+              final email = state.email?.isNotEmpty == true
+                  ? state.email!
+                  : (authUser?.email ?? 'Add your email');
+              final goal = state.goal ?? 'Choose a goal in your plan setup';
+              final minutes = state.availableMinutes;
+              final selectedDiet = state.dietPreferences.toList();
+              final items = <ProfileItem>[
+                ProfileItem(
+                  Icons.schedule,
+                  'TIME',
+                  minutes == null ? 'Not set yet' : '$minutes minutes a day',
+                ),
+                ProfileItem(
+                  Icons.place_outlined,
+                  'LOCATION',
+                  state.environments.isEmpty
+                      ? 'Not set yet'
+                      : state.environments.join(', '),
+                ),
+                ProfileItem(
+                  Icons.fitness_center,
+                  'EQUIPMENT',
+                  state.equipment ?? 'Not set yet',
+                ),
+                ProfileItem(
+                  Icons.savings_outlined,
+                  'BUDGET',
+                  state.budget ?? 'Not set yet',
+                ),
+                ProfileItem(
+                  Icons.eco_outlined,
+                  'DIET',
+                  selectedDiet.isEmpty
+                      ? 'Not set yet'
+                      : selectedDiet.join(', '),
+                ),
+                ProfileItem(
+                  Icons.block_outlined,
+                  'DISLIKES & ALLERGIES',
+                  state.dislikedFoods.isEmpty
+                      ? 'None added'
+                      : state.dislikedFoods.join(', '),
+                ),
+                ProfileItem(
+                  Icons.monitor_heart_outlined,
+                  'BASELINE',
+                  state.fitnessLevel ?? 'Not set yet',
+                ),
+              ];
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.only(
+                      left: 5,
+                      right: 5,
+                      bottom: 15,
+                      top: 10,
                     ),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          IconButton(
-                            onPressed: () => context.go(AppRouter.main),
-                            icon: Icon(
-                              Icons.arrow_back,
-                              color: AppColors.darkText,
-                            ),
-                          ),
-                          SizedBox(width: 10),
-                          const CircleAvatar(
-                            radius: 31,
-                            backgroundColor: Color(0xFFD4F5E2),
-                            child: Icon(
-                              Icons.person,
-                              color: AppColors.darkGreen,
-                              size: 34,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.navy,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  email,
-                                  style: const TextStyle(
-                                    color: AppColors.muted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () =>
-                                ProfilePage._editName(context, name),
-                            icon: const Icon(
-                              Icons.edit_outlined,
-                              color: AppColors.darkText,
-                            ),
-                          ),
-                        ],
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Colors.white, Color(0xFFEAF9F1)],
                       ),
-                      const SizedBox(height: 18),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 9,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF0F1FF),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          '◎  $goal',
-                          style: const TextStyle(
-                            color: AppColors.darkGreen,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      const Row(
-                        children: [
-                          Icon(
-                            Icons.circle,
-                            color: AppColors.primaryGreen,
-                            size: 10,
-                          ),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'OptiLife Free Blueprint • Active',
-                              style: TextStyle(
-                                color: AppColors.muted,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            'Upgrade',
-                            style: TextStyle(
-                              color: AppColors.primaryTeal,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.badge,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: const Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: Colors.white,
-                        child: Icon(Icons.spa, color: AppColors.darkGreen),
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Your plan adapts to your schedule, space, equipment, and food preferences.',
-                          style: TextStyle(
-                            color: AppColors.navy,
-                            fontWeight: FontWeight.w600,
-                            height: 1.35,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.textWhite,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.tune, color: AppColors.primaryTeal),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Text(
-                              'Current Lifestyle Constraints',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            IconButton(
+                              onPressed: () => context.go(AppRouter.main),
+                              icon: Icon(
+                                Icons.arrow_back,
                                 color: AppColors.darkText,
                               ),
                             ),
+                            // SizedBox(width: 0),
+                            const CircleAvatar(
+                              radius: 31,
+                              backgroundColor: Color(0xFFD4F5E2),
+                              child: Icon(
+                                Icons.person,
+                                color: AppColors.darkGreen,
+                                size: 34,
+                              ),
+                            ),
+                            const SizedBox(width: 7),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.navy,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    email,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 12.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () =>
+                                  ProfilePage._editName(context, name),
+                              icon: const Icon(
+                                Icons.edit_outlined,
+                                color: AppColors.darkText,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
                           ),
-                          TextButton(
-                            onPressed: () =>
-                                ProfilePage._editConstraints(context, state),
-                            child: const Text(
-                              'Edit All',
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0F1FF),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            '◎  $goal',
+                            style: const TextStyle(
+                              color: AppColors.darkGreen,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Row(
+                          children: [
+                            Icon(
+                              Icons.circle,
+                              color: AppColors.primaryGreen,
+                              size: 10,
+                            ),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'OptiLife Free Blueprint • Active',
+                                style: TextStyle(
+                                  color: AppColors.muted,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Upgrade',
                               style: TextStyle(
                                 color: AppColors.primaryTeal,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const Text(
-                        'Your plan is dynamically generated around these choices.',
-                        style: TextStyle(color: AppColors.muted),
-                      ),
-                      const SizedBox(height: 8),
-                      ...items.map((item) => ConstraintRow(item: item)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.textWhite,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Preferences & Support',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.darkText,
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      GestureDetector(
-                        onTap: () => context.go(AppRouter.setting),
-                        child: ActionRow(
-                          icon: Icons.settings_outlined,
-                          title: 'Settings & Preferences',
-                          subtitle: 'Metric units and reminders',
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        width: double.infinity,
-                        child: TextButton.icon(
-                          onPressed: () async {
-                            final auth = context.read<AuthCubit>();
-                            final selection = context.read<SelectionCubit>();
-                            final router = GoRouter.of(context);
-                            await auth.signOut();
-                            selection.reset();
-                            router.go(AppRouter.signin);
-                          },
-                          icon: const Icon(Icons.logout, color: Colors.red),
-                          label: const Text(
-                            'Log Out',
-                            style: TextStyle(color: Colors.red, fontSize: 16),
-                          ),
-                          style: TextButton.styleFrom(
-                            backgroundColor: const Color(0xFFFFF2F1),
-                            padding: const EdgeInsets.all(14),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 22),
-                const Center(
-                  child: Text(
-                    '♧ OptiLife v2.4  •  0% Guilt Engine\n\nDesigned to adapt to real life, every day',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.muted,
-                      height: 1.35,
-                      fontWeight: FontWeight.w500,
+                      ],
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.badge,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: const Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: Colors.white,
+                          child: Icon(Icons.spa, color: AppColors.darkGreen),
+                        ),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Your plan adapts to your schedule, space, equipment, and food preferences.',
+                            style: TextStyle(
+                              color: AppColors.navy,
+                              fontWeight: FontWeight.w600,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                    decoration: BoxDecoration(
+                      color: AppColors.textWhite,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.tune,
+                              color: AppColors.primaryTeal,
+                            ),
+                            const SizedBox(width: 8),
+                            const Expanded(
+                              child: Text(
+                                'Current Lifestyle Constraints',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.darkText,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  ProfilePage._editConstraints(context, state),
+                              child: const Text(
+                                'Edit All',
+                                style: TextStyle(
+                                  color: AppColors.primaryTeal,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Text(
+                          'Your plan is dynamically generated around these choices.',
+                          style: TextStyle(color: AppColors.muted),
+                        ),
+                        const SizedBox(height: 5),
+                        ...items.map((item) => ConstraintRow(item: item)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.textWhite,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Preferences & Support',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.darkText,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        GestureDetector(
+                          onTap: () => context.go(AppRouter.setting),
+                          child: ActionRow(
+                            icon: Icons.settings_outlined,
+                            title: 'Settings & Preferences',
+                            subtitle: 'Metric units and reminders',
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: TextButton.icon(
+                            onPressed: () async {
+                              final auth = context.read<AuthCubit>();
+                              final selection = context.read<SelectionCubit>();
+                              final router = GoRouter.of(context);
+                              await auth.signOut();
+                              selection.reset();
+                              router.go(AppRouter.signin);
+                            },
+                            icon: const Icon(Icons.logout, color: Colors.red),
+                            label: const Text(
+                              'Log Out',
+                              style: TextStyle(color: Colors.red, fontSize: 16),
+                            ),
+                            style: TextButton.styleFrom(
+                              backgroundColor: const Color(0xFFFFF2F1),
+                              padding: const EdgeInsets.all(14),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  const Center(
+                    child: Text(
+                      '♧ OptiLife v1.0  •  0% Guilt Engine\n\nDesigned to adapt to real life, every day',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.muted,
+                        height: 1.35,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
