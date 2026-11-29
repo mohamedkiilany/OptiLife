@@ -1,5 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:optilife_app/core/router/app_router.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
 import 'package:intl/intl.dart';
 import 'package:optilife_app/features/home/presentation/widgets/calorie_progress_card.dart';
@@ -135,7 +137,9 @@ class HomePage extends StatelessWidget {
                       padding: const EdgeInsets.all(16.0),
                       child: CustomButton(
                         text: 'Start Workout',
-                        onTap: () {},
+                        onTap: () {
+                          context.go(AppRouter.timer);
+                        },
                         icon: Icons.arrow_forward,
                       ),
                     ),
@@ -216,7 +220,7 @@ class HomePage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              const SizedBox(height: 24),
+              // const SizedBox(height: 24),
               const TodaysMealsSection(),
               const SizedBox(height: 24),
               const QuickSolversSection(),

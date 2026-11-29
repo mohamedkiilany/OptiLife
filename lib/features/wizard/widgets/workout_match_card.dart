@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
 
 class WorkoutMatchCard extends StatelessWidget {
-   const WorkoutMatchCard({
+  const WorkoutMatchCard({
     super.key,
     required this.title,
     required this.description,
@@ -54,7 +54,13 @@ class WorkoutMatchCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (image != null) _WorkoutImage(image: image!, topMatch: topMatch, category: category, calories: calories),
+        if (image != null)
+          _WorkoutImage(
+            image: image!,
+            topMatch: topMatch,
+            category: category,
+            calories: calories,
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(13, 12, 13, 13),
           child: Column(
@@ -107,10 +113,26 @@ class WorkoutMatchCard extends StatelessWidget {
                 spacing: 5,
                 runSpacing: 5,
                 children: [
-                  _InfoChip(icon: Icons.timer_outlined, text: duration, color: const Color(0xFFEAF0FF)),
-                  _InfoChip(icon: Icons.home_outlined, text: location, color: const Color(0xFFE6F7F4)),
-                  _InfoChip(icon: Icons.fitness_center, text: equipment, color: const Color(0xFFF0F1F4)),
-                  _InfoChip(icon: Icons.bolt, text: effort, color: const Color(0xFFFFF3E4)),
+                  _InfoChip(
+                    icon: Icons.timer_outlined,
+                    text: duration,
+                    color: const Color(0xFFEAF0FF),
+                  ),
+                  _InfoChip(
+                    icon: Icons.home_outlined,
+                    text: location,
+                    color: const Color(0xFFE6F7F4),
+                  ),
+                  _InfoChip(
+                    icon: Icons.fitness_center,
+                    text: equipment,
+                    color: const Color(0xFFF0F1F4),
+                  ),
+                  _InfoChip(
+                    icon: Icons.bolt,
+                    text: effort,
+                    color: const Color(0xFFFFF3E4),
+                  ),
                 ],
               ),
               if (phases) ...[
@@ -134,18 +156,32 @@ class WorkoutMatchCard extends StatelessWidget {
               const SizedBox(height: 11),
               SizedBox(
                 width: double.infinity,
-                height: 43,
+                height: 52,
                 child: FilledButton.icon(
                   onPressed: onPreview,
-                  icon: Icon(Icons.play_circle_fill, color:AppColors.badge, size: 18),
+                  icon: Icon(
+                    Icons.play_circle_fill,
+                    color: AppColors.badge,
+                    size: 20,
+                  ),
                   label: Text(
                     'Preview Workout',
-                    style: TextStyle(color:AppColors.badge , fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
                   ),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.darkGreen,
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                    backgroundColor: const Color(0xFF20C765),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    //  CustomButton(
+                    //     text: 'Start Workout',
+                    //     onTap: () {
+                    //       context.go(AppRouter.timer);
+                    //     },
+                    //     icon: Icons.arrow_forward,
+                    //   ),
                   ),
                 ),
               ),
@@ -158,7 +194,12 @@ class WorkoutMatchCard extends StatelessWidget {
 }
 
 class _WorkoutImage extends StatelessWidget {
-  const _WorkoutImage({required this.image, required this.topMatch, required this.category, required this.calories});
+  const _WorkoutImage({
+    required this.image,
+    required this.topMatch,
+    required this.category,
+    required this.calories,
+  });
   final String image;
   final bool topMatch;
   final String? category;
@@ -176,7 +217,11 @@ class _WorkoutImage extends StatelessWidget {
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) => Container(
             color: const Color(0xFFE4EEE5),
-            child: const Icon(Icons.fitness_center, size: 48, color: Color(0xFF007333)),
+            child: const Icon(
+              Icons.fitness_center,
+              size: 48,
+              color: Color(0xFF007333),
+            ),
           ),
         ),
         Container(
@@ -192,7 +237,10 @@ class _WorkoutImage extends StatelessWidget {
           const Positioned(
             left: 10,
             top: 10,
-            child: _Badge(text: 'TOP MATCH FOR TODAY', color: Color(0xFF007333)),
+            child: _Badge(
+              text: 'TOP MATCH FOR TODAY',
+              color: Color(0xFF007333),
+            ),
           ),
         if (category != null)
           Positioned(
@@ -205,7 +253,11 @@ class _WorkoutImage extends StatelessWidget {
           bottom: 9,
           child: Text(
             calories,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
           ),
         ),
       ],
@@ -223,7 +275,10 @@ class _WorkoutPhase extends StatelessWidget {
     children: [
       const Icon(Icons.circle, size: 8, color: AppColors.primaryTeal),
       const SizedBox(width: 4),
-      Text('$title\n($time)', style: const TextStyle(fontSize: 12, color: AppColors.navy)),
+      Text(
+        '$title\n($time)',
+        style: const TextStyle(fontSize: 12, color: AppColors.navy),
+      ),
     ],
   );
 }
@@ -236,13 +291,27 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)),
-    child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700)),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Text(
+      text,
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 9,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
   );
 }
 
 class _InfoChip extends StatelessWidget {
-  const _InfoChip({required this.icon, required this.text, required this.color});
+  const _InfoChip({
+    required this.icon,
+    required this.text,
+    required this.color,
+  });
   final IconData icon;
   final String text;
   final Color color;
@@ -250,13 +319,23 @@ class _InfoChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(12),
+    ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 11, color: AppColors.darkGreen),
         const SizedBox(width: 3),
-        Text(text, style: const TextStyle(fontSize: 9, color:AppColors.darkGreen, fontWeight: FontWeight.w600)),
+        Text(
+          text,
+          style: const TextStyle(
+            fontSize: 9,
+            color: AppColors.darkGreen,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ],
     ),
   );

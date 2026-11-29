@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:optilife_app/core/theme/app_colors.dart';
 import 'package:optilife_app/features/wizard/widgets/choose_custom_duration.dart';
 
 class ActivityMatchControls extends StatelessWidget {
@@ -17,7 +18,6 @@ class ActivityMatchControls extends StatelessWidget {
   final ValueChanged<String> onEnergyChanged;
   final VoidCallback onSurpriseMe;
 
-  static const _green = Color(0xFF007333);
   static const _ink = Color(0xFF182238);
   static const _muted = Color(0xFF687568);
 
@@ -28,12 +28,12 @@ class ActivityMatchControls extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.access_time, size: 14, color: _green),
+            const Icon(Icons.access_time, size: 18, color: AppColors.darkGreen),
             const SizedBox(width: 5),
             const Text(
               'AVAILABLE TIME',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: FontWeight.w800,
                 color: _ink,
                 letterSpacing: .3,
@@ -85,25 +85,29 @@ class ActivityMatchControls extends StatelessWidget {
         const SizedBox(height: 8),
         const Row(
           children: [
-            Icon(Icons.access_time, size: 12, color: _muted),
+            Icon(Icons.access_time, size: 14, color: AppColors.muted),
             SizedBox(width: 4),
             Text(
               'You can change this anytime today.',
-              style: TextStyle(fontSize: 12, color: _muted),
+              style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
           ],
         ),
         const SizedBox(height: 18),
         const Row(
           children: [
-            Icon(Icons.battery_charging_full, size: 14, color: _green),
-            SizedBox(width: 5),
+            Icon(
+              Icons.battery_charging_full,
+              size: 18,
+              color: AppColors.darkGreen,
+            ),
+            SizedBox(width: 2),
             Text(
               'CURRENT ENERGY LEVEL',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: FontWeight.w800,
-                color: _ink,
+                color: AppColors.darkText,
                 letterSpacing: .3,
               ),
             ),
@@ -135,23 +139,23 @@ class ActivityMatchControls extends StatelessWidget {
           onTap: () => onEnergyChanged('high'),
         ),
         const SizedBox(height: 18),
-        SizedBox(
-          width: double.infinity,
-          height: 44,
-          child: FilledButton.icon(
-            onPressed: onSurpriseMe,
-            icon: const Icon(Icons.auto_awesome, size: 17),
-            label: const Text('Surprise Me'),
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFEDEEFF),
-              foregroundColor: _green,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
-              ),
-            ),
-          ),
-        ),
+        // SizedBox(
+        //   width: double.infinity,
+        //   height: 44,
+        //   child: FilledButton.icon(
+        //     onPressed: onSurpriseMe,
+        //     icon: const Icon(Icons.auto_awesome, size: 17),
+        //     label: const Text('Surprise Me'),
+        //     style: FilledButton.styleFrom(
+        //       backgroundColor: const Color(0xFFEDEEFF),
+        //       foregroundColor: _green,
+        //       elevation: 0,
+        //       shape: RoundedRectangleBorder(
+        //         borderRadius: BorderRadius.circular(15),
+        //       ),
+        //     ),
+        //   ),
+        // ),
       ],
     );
   }
@@ -180,11 +184,11 @@ class _TimeOption extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (selected)
-              const Padding(
-                padding: EdgeInsets.only(right: 5),
-                child: Icon(Icons.check, color: Colors.white, size: 14),
-              ),
+            // if (selected)
+            //   const Padding(
+            //     padding: EdgeInsets.only(right: 5),
+            //     child: Icon(Icons.check, color: Colors.white, size: 14),
+            //   ),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -192,7 +196,7 @@ class _TimeOption extends StatelessWidget {
                   label,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 12,
+                    fontSize: 16,
                     color: selected ? Colors.white : const Color(0xFF182238),
                   ),
                 ),
@@ -200,9 +204,7 @@ class _TimeOption extends StatelessWidget {
                   'min',
                   style: TextStyle(
                     fontSize: 10,
-                    color: selected
-                        ? Colors.white70
-                        : const Color(0xFF687568),
+                    color: selected ? AppColors.white : const Color(0xFF687568),
                   ),
                 ),
               ],
@@ -243,7 +245,10 @@ class _EnergyOption extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(15),
           border: Border.all(
-            color: selected ? const Color(0xFFE6E9EF) : Colors.transparent,
+            color: selected
+                ? const Color.fromARGB(255, 1, 79, 53)
+                : Colors.transparent,
+            width: 2,
           ),
           boxShadow: const [
             BoxShadow(
@@ -256,8 +261,8 @@ class _EnergyOption extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 40,
+              height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: title == 'Normal'
@@ -265,7 +270,7 @@ class _EnergyOption extends StatelessWidget {
                     : const Color(0xFFEEF0FF),
                 borderRadius: BorderRadius.circular(11),
               ),
-              child: Icon(icon, color: const Color(0xFF182238), size: 20),
+              child: Icon(icon, color: const Color(0xFF182238), size: 22),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -277,8 +282,8 @@ class _EnergyOption extends StatelessWidget {
                       Text(
                         title,
                         style: const TextStyle(
-                          color: Color(0xFF182238),
-                          fontSize: 13,
+                          color: AppColors.darkText,
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -296,8 +301,8 @@ class _EnergyOption extends StatelessWidget {
                           child: const Text(
                             'Optimal',
                             style: TextStyle(
-                              fontSize: 9,
-                              color: Color(0xFF00796B),
+                              fontSize: 12,
+                              color: AppColors.darkGreen,
                             ),
                           ),
                         ),
@@ -307,7 +312,7 @@ class _EnergyOption extends StatelessWidget {
                   Text(
                     detail,
                     style: const TextStyle(
-                      color: Color(0xFF687568),
+                      color: AppColors.muted,
                       fontSize: 11,
                     ),
                   ),
@@ -319,7 +324,7 @@ class _EnergyOption extends StatelessWidget {
               color: selected
                   ? const Color(0xFF007333)
                   : const Color(0xFFE9ECFF),
-              size: 18,
+              size: 25,
             ),
           ],
         ),

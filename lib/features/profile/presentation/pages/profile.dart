@@ -412,13 +412,13 @@ class _ProfilePageState extends State<ProfilePage> {
                       children: [
                         Row(
                           children: [
-                            IconButton(
-                              onPressed: () => context.go(AppRouter.main),
-                              icon: Icon(
-                                Icons.arrow_back,
-                                color: AppColors.darkText,
-                              ),
-                            ),
+                            // IconButton(
+                            //   onPressed: () => context.go(AppRouter.main),
+                            //   icon: Icon(
+                            //     Icons.arrow_back,
+                            //     color: AppColors.darkText,
+                            //   ),
+                            // ),
                             // SizedBox(width: 0),
                             const CircleAvatar(
                               radius: 31,

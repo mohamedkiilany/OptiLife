@@ -33,6 +33,7 @@ class UserPlanCubit extends Cubit<UserPlanState> {
   Future<void> generatePlan({
     required UserProfile profile,
     String activity = 'Lightly active',
+    List<dynamic> recentWorkouts = const [],
     List<List<String>> recentMeals = const [],
   }) async {
     _cancelToken?.cancel('Cancelled due to new request');
@@ -51,15 +52,16 @@ class UserPlanCubit extends Cubit<UserPlanState> {
         activity: activity,
         time: (profile.availableMinutes ?? 45).toString(),
         environment: profile.environments.isNotEmpty
-            ? profile.environments.join(', ')
+            ? profile.environments.first
             : 'Home',
         equipment: profile.equipment ?? 'None',
         budget: profile.budget ?? 'Medium',
         diet: profile.dietPreferences.isNotEmpty
-            ? profile.dietPreferences.join(', ')
+            ? profile.dietPreferences.first
             : 'None',
         dislikes: profile.dislikes,
         pantry: profile.ingredients,
+        recentWorkouts: recentWorkouts,
         recentMeals: recentMeals,
         cancelToken: _cancelToken,
       );
@@ -98,4 +100,9 @@ class UserPlanCubit extends Cubit<UserPlanState> {
     }
   }
 
+  @override
+  Future<void> close() {
+    _cancelToken?.cancel('Cubit closed');
+    return super.close();
+  }
 }
