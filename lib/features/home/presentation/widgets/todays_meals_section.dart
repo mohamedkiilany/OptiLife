@@ -51,7 +51,19 @@ class TodaysMealsSection extends StatelessWidget {
           height: 240,
           child: BlocBuilder<UserPlanCubit, UserPlanState>(
             builder: (context, state) {
-              MealPlan mealPlan = state.plan!.mealPlan;
+              final plan = state.plan;
+              if (plan == null) {
+                if (state.status == UserPlanStatus.loading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                return const Center(
+                  child: Text(
+                    'No meal plan available yet.',
+                    style: TextStyle(color: AppColors.muted),
+                  ),
+                );
+              }
+              MealPlan mealPlan = plan.mealPlan;
               List<Meal> meals = [
                 mealPlan.breakfast,
                 mealPlan.lunch,

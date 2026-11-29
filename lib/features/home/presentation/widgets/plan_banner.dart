@@ -19,7 +19,10 @@ class PlanBanner extends StatelessWidget {
 
         final int duration = workoutPlan?.duration ?? 0;
         final int exercisesCount = workoutPlan?.exercises.length ?? 0;
-        final String title = workoutPlan?.type ?? "Today's Workout";
+        final String title = workoutPlan?.type ??
+            (state.status == UserPlanStatus.loading
+                ? 'Preparing your workout...'
+                : 'No workout plan yet');
 
         final int estimatedCalories = workoutPlan == null
             ? 0
@@ -32,7 +35,9 @@ class PlanBanner extends StatelessWidget {
                 .round();
 
         return GestureDetector(
-          onTap: () {
+          onTap: workoutPlan == null
+              ? null
+              : () {
             Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => WorkoutDetailsPage(weightKg: weightKg),
