@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:optilife_app/core/router/app_router.dart';
+import 'package:optilife_app/core/services/plan/user_plan_cubit.dart';
+import 'package:optilife_app/core/services/plan/user_plan_state.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
 import 'package:optilife_app/features/wizard/cubit/selection_cubit.dart';
 import 'package:optilife_app/features/wizard/cubit/selection_state.dart';
@@ -17,24 +19,61 @@ class WizardAiGenerate extends StatefulWidget {
 }
 
 class _WizardAiGenerateState extends State<WizardAiGenerate> {
-  static const _stepDuration = Duration(milliseconds: 900);
+  static const _stepDuration = Duration(milliseconds: 500);
+
+  static const _waitingCap = 90;
+
+  late final SelectionCubit _selectionCubit;
+  late final UserPlanCubit _planCubit;
+
   int _completedChecks = 0;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
+    _selectionCubit = context.read<SelectionCubit>();
+    _planCubit = context.read<UserPlanCubit>();
     unawaited(_runChecks());
   }
 
   Future<void> _runChecks() async {
-    await Future<void>.delayed(const Duration(milliseconds: 500));
-    for (var step = 1; step <= 100; step++) {
+    await Future<void>.delayed(const Duration(milliseconds: 650));
+    final selection = _selectionCubit.state;
+    final planCall = _planCubit.generatePlan(
+      profile: selection.toProfile(
+        name: selection.name ?? '',
+        email: selection.email ?? '',
+      ),
+    );
+    for (var step = 1; step <= _waitingCap; step++) {
+      if (_planCubit.state.status != UserPlanStatus.loading) break;
       await Future<void>.delayed(_stepDuration);
       if (!mounted) return;
       setState(() => _completedChecks = step);
     }
-    await Future<void>.delayed(const Duration(milliseconds: 650));
-    if (mounted) context.go(AppRouter.home);
+
+    await planCall;
+    if (!mounted) return;
+
+    if (_planCubit.state.status == UserPlanStatus.success) {
+      setState(() => _completedChecks = 100);
+      await Future<void>.delayed(const Duration(milliseconds: 650));
+      if (mounted) context.go(AppRouter.home);
+    } else {
+      setState(() {
+        _error = _planCubit.state.errorMessage ?? 'Could not generate your plan.';
+        _completedChecks = 0;
+      });
+    }
+  }
+
+  void _retry() {
+    setState(() {
+      _completedChecks = 0;
+      _error = null;
+    });
+    unawaited(_runChecks());
   }
 
   @override
@@ -42,7 +81,7 @@ class _WizardAiGenerateState extends State<WizardAiGenerate> {
     return BlocBuilder<SelectionCubit, SelectionState>(
       builder: (context, state) {
         final items = _generationItems(state);
-        final progress = _completedChecks / items.length;
+        final progress = _completedChecks / 100;
         final userName = state.name?.trim().isNotEmpty == true
             ? state.name!.trim()
             : 'you';
@@ -146,8 +185,10 @@ class _WizardAiGenerateState extends State<WizardAiGenerate> {
                                   const SizedBox(height: 15),
                                   GenerationProgressRing(
                                     progress: progress,
-                                    status: _completedChecks == 5
+                                    status: _completedChecks == 100
                                         ? 'Ready'
+                                        : _error != null
+                                        ? 'Needs attention'
                                         : _completedChecks == 0
                                         ? 'Starting'
                                         : 'Calibrating',
@@ -163,11 +204,14 @@ class _WizardAiGenerateState extends State<WizardAiGenerate> {
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  const Text(
-                                    'Calibrating workouts, nutrition, and recovery to your exact constraints.',
+                                  Text(
+                                    _error ??
+                                        'Calibrating workouts, nutrition, and recovery to your exact constraints.',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: Color(0xFF536253),
+                                      color: _error == null
+                                          ? const Color(0xFF536253)
+                                          : const Color(0xFFB3261E),
                                       height: 1.35,
                                       fontSize: 13,
                                     ),
@@ -175,8 +219,21 @@ class _WizardAiGenerateState extends State<WizardAiGenerate> {
                                   const SizedBox(height: 16),
                                   GenerationChecklistCard(
                                     items: items,
-                                    completedCount: _completedChecks,
+                                    completedCount:
+                                        (_completedChecks * items.length / 100)
+                                            .floor(),
                                   ),
+                                  if (_error != null) ...[
+                                    const SizedBox(height: 12),
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: FilledButton.icon(
+                                        onPressed: _retry,
+                                        icon: const Icon(Icons.refresh),
+                                        label: const Text('Try again'),
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
@@ -229,7 +286,9 @@ class _WizardAiGenerateState extends State<WizardAiGenerate> {
                                 ),
                                 const SizedBox(width: 7),
                                 Text(
-                                  _completedChecks == 5
+                                  _error != null
+                                      ? 'Check your connection and try again.'
+                                      : _completedChecks == 100
                                       ? 'Your dashboard is ready…'
                                       : 'Optimizing your plan for everyday life…',
                                   style: const TextStyle(
