@@ -13,6 +13,7 @@ class WorkoutOptionsCubit extends Cubit<WorkoutOptionsState> {
   Future<void> generateWorkouts({
     required UserProfile profile,
     List<dynamic> recentWorkouts = const [],
+    int? minutes,
   }) async {
     _cancelToken?.cancel('Cancelled due to new request');
     _cancelToken = CancelToken();
@@ -23,7 +24,7 @@ class WorkoutOptionsCubit extends Cubit<WorkoutOptionsState> {
       final plans = await _apiService.generateWorkouts(
         goal: profile.goal ?? 'Maintain Weight',
         level: profile.fitnessLevel ?? 'Beginner',
-        time: (profile.availableMinutes ?? 30).toString(),
+        time: (minutes ?? profile.availableMinutes ?? 30).toString(),
         environment: profile.environments.isNotEmpty
             ? profile.environments.first
             : 'Home',

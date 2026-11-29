@@ -1,10 +1,12 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:optilife_app/core/router/app_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:optilife_app/core/services/plan/workout_options_cubit.dart';
+import 'package:optilife_app/core/services/plan/workout_options_state.dart';
+import 'package:optilife_app/features/wizard/cubit/selection_cubit.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
-import 'package:optilife_app/features/wizard/screens/workout_preview_screen.dart';
+import 'package:optilife_app/features/workout/presentation/pages/workout_details.dart';
 import 'package:optilife_app/features/wizard/widgets/activity_match_controls.dart';
 import 'package:optilife_app/features/wizard/widgets/consistency_tip.dart';
 import 'package:optilife_app/features/wizard/widgets/workout_match_card.dart';
@@ -19,6 +21,49 @@ class WhatCanDo extends StatefulWidget {
 class _WhatCanDoState extends State<WhatCanDo> {
   String selectedTime = '20';
   String selectedEnergy = 'normal';
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  void _load() {
+    if (!mounted) return;
+    final selection = context.read<SelectionCubit>().state;
+    final minutes = int.tryParse(selectedTime.replaceAll('+', '')) ?? 30;
+    context.read<WorkoutOptionsCubit>().generateWorkouts(
+      profile: selection.toProfile(
+        name: selection.name ?? '',
+        email: selection.email ?? '',
+      ),
+      minutes: minutes,
+    );
+  }
+
+  bool _dialogOpen = false;
+
+  void _onState(BuildContext context, WorkoutOptionsState state) {
+    final loading = state.status == WorkoutOptionsStatus.loading;
+    if (loading && !_dialogOpen) {
+      _dialogOpen = true;
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const AlertDialog(
+          content: Row(
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(width: 20),
+              Expanded(child: Text('Building your workouts...')),
+            ],
+          ),
+        ),
+      );
+    } else if (!loading && _dialogOpen) {
+      _dialogOpen = false;
+      Navigator.of(context).pop();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +102,10 @@ class _WhatCanDoState extends State<WhatCanDo> {
               ActivityMatchControls(
                 selectedTime: selectedTime,
                 selectedEnergy: selectedEnergy,
-                onTimeChanged: (value) => setState(() => selectedTime = value),
+                onTimeChanged: (value) {
+                  setState(() => selectedTime = value);
+                  _load();
+                },
                 onEnergyChanged: (value) =>
                     setState(() => selectedEnergy = value),
                 onSurpriseMe: _surpriseMe,
@@ -65,69 +113,56 @@ class _WhatCanDoState extends State<WhatCanDo> {
               const SizedBox(height: 25),
               _MatchesHeading(),
               const SizedBox(height: 13),
-              WorkoutMatchCard(
-                title: '20-Min No-Jumper Full Body Flow',
-                description: 'Zero jumping, apartment-friendly sequence crafted to protect joints while maximizing fat oxidation and stamina.',
-                image: 'assets/images/workout_at_home.jpg',
-                duration: '20 min',
-                location: 'Home',
-                equipment: 'No equipment',
-                effort: 'Moderate',
-                calories: '175 kcal',
-                topMatch: true,
-                phases: true,
-                buttonColor: AppColors.darkGreen,
-                onPreview: () => context.go(AppRouter.workout),
-                // _openWorkoutPreview(
-                //   context,
-                //   title: '20-Min No-Jumper Full Body Flow',
-                //   description:
-                //       'Zero jumping, apartment-friendly sequence crafted to protect joints while maximizing fat oxidation and stamina.',
-                //   duration: '20 min',
-                //   image: 'assets/images/workout_at_home.jpg',
-                // ),
-              ),
-              const SizedBox(height: 13),
-              WorkoutMatchCard(
-                title: 'Express Dumbbell Upper Sculpt',
-                description: 'Targeted triceps, shoulders, and postural stabilizers designed for fast metabolic conditioning.',
-                image: 'assets/images/workout.png',
-                duration: '20 min',
-                location: 'Home',
-                equipment: 'Pair of dumbbells',
-                effort: 'Medium-High',
-                calories: '210 kcal',
-                category: 'Upper Body Focus',
-                buttonColor: AppColors.darkGreen,
-                onPreview: () => _openWorkoutPreview(
-                  context,
-                  title: 'Express Dumbbell Upper Sculpt',
-                  description: 'Targeted triceps, shoulders, and postural stabilizers designed for fast metabolic conditioning.',
-                  duration: '20 min',
-                  image: 'assets/images/workout.png',
+              BlocListener<WorkoutOptionsCubit, WorkoutOptionsState>(
+                listener: _onState,
+                child: BlocBuilder<WorkoutOptionsCubit, WorkoutOptionsState>(
+                builder: (context, state) {
+                  if (state.status == WorkoutOptionsStatus.loading) {
+                    return const SizedBox(height: 200);
+                  }
+                  if (state.status == WorkoutOptionsStatus.failure) {
+                    return Column(
+                      children: [
+                        Text(state.errorMessage ?? 'Something went wrong'),
+                        TextButton(
+                          onPressed: _load,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    );
+                  }
+                  final selection = context.read<SelectionCubit>().state;
+                  final location = selection.environments.isNotEmpty
+                      ? selection.environments.first
+                      : 'Home';
+                  final equipment = selection.equipment ?? 'No equipment';
+                  return Column(
+                    children: [
+                      for (var i = 0; i < state.plans.length; i++) ...[
+                        WorkoutMatchCard.fromPlan(
+                          state.plans[i],
+                          location: location,
+                          equipment: equipment,
+                          weightKg: selection.weightKg?.toDouble(),
+                          buttonColor: AppColors.darkGreen,
+                          topMatch: i == 0,
+                          onPreview: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => WorkoutDetailsPage(
+                                plan: state.plans[i],
+                                weightKg:
+                                    selection.weightKg?.toDouble() ?? 70,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 13),
+                      ],
+                    ],
+                  );
+                },
                 ),
               ),
-              const SizedBox(height: 13),
-              WorkoutMatchCard(
-                title: 'Deep Core & Posture Reset',
-                description: 'Unwind desk tension, activate dormant transversus abdominis, and align spinal discs without heavy strain.',
-                duration: '15 min',
-                location: 'Floor mat only',
-                equipment: 'Gentle Flow',
-                effort: 'Low-Medium',
-                calories: '120 kcal',
-                category: 'MOBILITY & CORE',
-                compact: true,
-                buttonColor: AppColors.darkGreen,
-                buttonTextColor: Color(0xFF182238),
-                onPreview: () => _openWorkoutPreview(
-                  context,
-                  title: 'Deep Core & Posture Reset',
-                  description: 'Unwind desk tension, activate dormant transversus abdominis, and align spinal discs without heavy strain.',
-                  duration: '15 min',
-                ),
-              ),
-              const SizedBox(height: 13),
               const ConsistencyTip(),
             ],
           ),
@@ -142,25 +177,6 @@ class _WhatCanDoState extends State<WhatCanDo> {
       selectedTime = ['10', '20', '30', '45+'][random.nextInt(4)];
       selectedEnergy = ['low', 'normal', 'high'][random.nextInt(3)];
     });
-  }
-
-  void _openWorkoutPreview(
-    BuildContext context, {
-    required String title,
-    required String description,
-    required String duration,
-    String? image,
-  }) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => WorkoutPreviewScreen(
-          title: title,
-          description: description,
-          duration: duration,
-          image: image,
-        ),
-      ),
-    );
   }
 }
 
