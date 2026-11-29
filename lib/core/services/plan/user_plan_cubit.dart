@@ -30,24 +30,6 @@ class UserPlanCubit extends Cubit<UserPlanState> {
     );
   }
 
-  DateTime? _planDay;
-
-  bool get hasTodayPlan {
-    final d = _planDay;
-    final now = DateTime.now();
-    return state.plan != null &&
-        d != null &&
-        d.year == now.year &&
-        d.month == now.month &&
-        d.day == now.day;
-  }
-
-  Future<void> ensureTodayPlan({required UserProfile profile}) async {
-    if (state.status == UserPlanStatus.loading || hasTodayPlan) return;
-    await generatePlan(profile: profile);
-    if (state.status == UserPlanStatus.success) _planDay = DateTime.now();
-  }
-
   Future<void> generatePlan({
     required UserProfile profile,
     String activity = 'Lightly active',

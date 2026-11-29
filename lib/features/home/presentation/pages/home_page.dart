@@ -1,7 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:optilife_app/core/services/plan/user_plan_cubit.dart';
-import 'package:optilife_app/features/wizard/cubit/selection_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:optilife_app/core/router/app_router.dart';
@@ -19,23 +16,8 @@ import 'package:optilife_app/features/home/presentation/widgets/todays_constrain
 import 'package:optilife_app/features/home/presentation/widgets/todays_meals_section.dart';
 import 'package:optilife_app/features/progress/data/progress_repository.dart';
 
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   const HomePage({super.key});
-
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  @override
-  void initState() {
-    super.initState();
-    final s = context.read<SelectionCubit>().state;
-    context.read<UserPlanCubit>().ensureTodayPlan(
-      profile: s.toProfile(name: s.name ?? '', email: s.email ?? ''),
-    );
-  }
-
   String get _formattedDate =>
       DateFormat('EEEE, MMM d').format(DateTime.now()).toUpperCase();
   String get _greeting {

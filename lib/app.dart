@@ -7,7 +7,6 @@ import 'package:optilife_app/features/auth/data/auth_repository.dart';
 import 'package:optilife_app/features/profile/data/profile_repository.dart';
 import 'package:optilife_app/features/wizard/cubit/selection_cubit.dart';
 import 'package:optilife_app/core/services/plan/user_plan_cubit.dart';
-import 'package:optilife_app/core/services/plan/workout_options_cubit.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
@@ -36,11 +35,8 @@ class App extends StatelessWidget {
         BlocProvider(
             create: (context) => UserPlanCubit(
               context.read<OptiLifeApiService>(),
+              initialPlan: TestData.mockUserPlan,
             ),
-          ),
-        BlocProvider(
-            create: (context) =>
-                WorkoutOptionsCubit(context.read<OptiLifeApiService>()),
           ),
         ],
       child: MaterialApp.router(
