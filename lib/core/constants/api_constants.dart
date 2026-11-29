@@ -1,3 +1,13 @@
 class ApiConstants {
-  static const String baseUrl = 'https://176f16afde491e9974.gradio.live/';
+  ApiConstants._();
+  static const String baseUrl = 'https://frankfurt-kinda-person-talent.trycloudflare.com/';
+  static const String gradioCallPrefix = '/gradio_api/call';
+
+  static const String generatePlan = 'generate_plan';
+  static const String workout = 'workout';
+  static const String chat = 'chat';
+
+  static String callEndpoint(String endpoint) => '$gradioCallPrefix/$endpoint';
+  static String eventEndpoint(String endpoint, String eventId) =>
+      '$gradioCallPrefix/$endpoint/$eventId';
 }
