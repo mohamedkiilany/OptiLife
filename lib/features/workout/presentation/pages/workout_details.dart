@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:optilife_app/core/models/workout.dart';
+import 'package:optilife_app/core/models/workout_plan.dart';
 import 'package:optilife_app/core/router/app_router.dart';
 import 'package:optilife_app/core/services/plan/user_plan_cubit.dart';
 import 'package:optilife_app/core/services/plan/user_plan_state.dart';
@@ -12,10 +13,12 @@ class WorkoutDetailsPage extends StatelessWidget {
     super.key,
     this.weightKg = 70,
     this.image = 'assets/images/workout_at_home.jpg',
+    this.plan,
   });
 
   final double weightKg;
   final String image;
+  final WorkoutPlan? plan;
 
   static const Color navy = Color(0xFF17243D);
   static const Color green = Color(0xFF16A34A);
@@ -51,11 +54,11 @@ class WorkoutDetailsPage extends StatelessWidget {
       ),
       body: BlocBuilder<UserPlanCubit, UserPlanState>(
         builder: (context, state) {
-          if (state.status == UserPlanStatus.loading) {
+          if (plan == null && state.status == UserPlanStatus.loading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          final workoutPlan = state.plan?.workoutPlan;
+          final workoutPlan = plan ?? state.plan?.workoutPlan;
           if (workoutPlan == null) {
             return const Center(child: Text('No workout plan available yet.'));
           }
