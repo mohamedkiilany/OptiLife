@@ -219,7 +219,7 @@ class _MatchesHeading extends StatelessWidget {
       Spacer(),
       Text(
         'Zero equipment needed',
-        style: TextStyle(fontSize: 11, color: Color(0xFF687568)),
+        style: TextStyle(fontSize: 12, color: Color(0xFF687568)),
       ),
     ],
   );
@@ -238,8 +238,8 @@ class _MatchCount extends StatelessWidget {
     child: const Text(
       '3',
       style: TextStyle(
-        color: Color(0xFF007333),
-        fontSize: 11,
+        color: AppColors.darkGreen,
+        fontSize: 13,
         fontWeight: FontWeight.w700,
       ),
     ),
