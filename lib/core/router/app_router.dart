@@ -90,6 +90,7 @@ class AppRouter {
       GoRoute(path: training, builder: (context, state) => const TrainingEnv()),
       GoRoute(path: equipment, builder: (context, state) => const Equipment()),
       GoRoute(path: budget, builder: (context, state) => const Budget()),
+      
       GoRoute(path: diet, builder: (context, state) => const Dietry()),
       GoRoute(
         path: food,

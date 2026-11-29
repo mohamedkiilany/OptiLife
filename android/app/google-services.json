@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "564174409167-ukappr3g2218ug6hoc86eovach23kl76.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.optilife_app",
+            "certificate_hash": "d4ec85ebe0ddc5af7be0ae1af6367e55f29fd2cd"
+          }
+        },
+        {
           "client_id": "564174409167-eut2ecqirv3rj10f6t2onr6ufefj9g8s.apps.googleusercontent.com",
           "client_type": 3
         }
