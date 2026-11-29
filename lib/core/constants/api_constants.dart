@@ -1,6 +1,6 @@
 class ApiConstants {
   ApiConstants._();
-  static const String baseUrl = 'https://frankfurt-kinda-person-talent.trycloudflare.com/';
+  static const String baseUrl = 'https://welfare-turns-thumbzilla-appeals.trycloudflare.com/';
   static const String gradioCallPrefix = '/gradio_api/call';
 
   static const String generatePlan = 'generate_plan';
