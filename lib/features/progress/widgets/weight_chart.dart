@@ -8,8 +8,9 @@ class WeightChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (weights.length != 5)
+    if (weights.length != 5) {
       throw ArgumentError('weights must contain exactly 5 doubles');
+    }
 
     final spots = [
       FlSpot(0, weights[0]),
@@ -70,8 +71,9 @@ class WeightChart extends StatelessWidget {
                           interval: 1,
                           getTitlesWidget: (value, meta) {
                             final i = value.toInt();
-                            if (i < 0 || i >= labels.length)
+                            if (i < 0 || i >= labels.length) {
                               return const SizedBox();
+                            }
                             final isToday = i == labels.length - 1;
                             return Padding(
                               padding: const EdgeInsets.only(top: 8),

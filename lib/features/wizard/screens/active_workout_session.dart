@@ -140,6 +140,11 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
     setState(() => remainingSeconds += 15);
   }
 
+  void min15Seconds() {
+    if (exercises.isEmpty || isFinished) return;
+    setState(() => remainingSeconds -= 15);
+  }
+
   void _showWorkoutCompletedDialog() {
     if (!mounted) return;
     showDialog<void>(
@@ -174,13 +179,25 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
     if (exercises.isEmpty) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Active Workout',style: TextStyle(fontWeight: FontWeight.bold),),
+          title: const Text(
+            'Active Workout',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           leading: IconButton(
             onPressed: () => context.go(AppRouter.main),
             icon: Icon(Icons.arrow_back),
           ),
         ),
-        body: const Center(child: Text('No exercises found in your plan.',style: TextStyle(fontSize: 20,fontWeight: FontWeight.bold,color: AppColors.darkText))),
+        body: const Center(
+          child: Text(
+            'No exercises found in your plan.',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: AppColors.darkText,
+            ),
+          ),
+        ),
       );
     }
 
@@ -192,10 +209,10 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
         title: Text('Exercise ${currentIndex + 1} / ${exercises.length}'),
         centerTitle: true,
         actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.volume_up_rounded),
-          ),
+          // IconButton(
+          //   onPressed: () {},
+          //   icon: const Icon(Icons.volume_up_rounded),
+          // ),
         ],
       ),
       body: SafeArea(
@@ -252,7 +269,8 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
                           currentExercise.instructions,
                           style: const TextStyle(
                             fontSize: 14,
-                            color: Colors.black87,
+                            color: AppColors.muted,
+                            fontWeight: FontWeight.bold,
                             height: 1.4,
                           ),
                         ),
@@ -327,19 +345,30 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
                               child: CanIdoText(
                                 colort: const Color(0xFFEAEDFF),
                                 iconcolor: AppColors.darkGreen,
-                                ic: Icons.timer_3_rounded,
+                                ic: Icons.timer_outlined,
                                 text: '+15s Rest ',
+                                textcolor: AppColors.darkGreen,
                               ),
                             ),
                             InkWell(
-                              onTap: nextExercise,
+                              onTap: min15Seconds,
                               child: CanIdoText(
                                 colort: const Color(0xFFEAEDFF),
                                 iconcolor: AppColors.darkGreen,
-                                ic: Icons.skip_next_rounded,
-                                text: 'Next Exercise',
+                                ic: Icons.timer_outlined,
+                                text: '-15 sec ',
+                                textcolor: AppColors.darkGreen,
                               ),
                             ),
+                            // InkWell(
+                            //   onTap: nextExercise,
+                            //   child: CanIdoText(
+                            //     colort: const Color(0xFFEAEDFF),
+                            //     iconcolor: AppColors.darkGreen,
+                            //     ic: Icons.skip_next_rounded,
+                            //     text: 'Next Exercise',
+                            //   ),
+                            // ),
                           ],
                         ),
                       ),
