@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:optilife_app/core/models/workout.dart';
 import 'package:optilife_app/core/router/app_router.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
+import 'package:optilife_app/features/progress/data/progress_repository.dart';
 import 'package:optilife_app/features/wizard/widgets/whatcanidowidgets.dart';
 
 class ActiveWorkoutSession extends StatefulWidget {
@@ -58,6 +59,8 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
       if (remainingSeconds > 1) {
         setState(() => remainingSeconds--);
       } else {
+        t.cancel();
+        ProgressRepository().markToday('workout');
         if (currentIndex < exercises.length - 1) {
           setState(() {
             currentIndex++;

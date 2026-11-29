@@ -8,7 +8,8 @@ class WeightChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (weights.length != 5) throw ArgumentError('weights must contain exactly 5 doubles');
+    if (weights.length != 5)
+      throw ArgumentError('weights must contain exactly 5 doubles');
 
     final spots = [
       FlSpot(0, weights[0]),
@@ -40,7 +41,7 @@ class WeightChart extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                   ),
                   Text(
-                    '${weights[4]} KG',
+                    '${weights.last} KG',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                   ),
                 ],
@@ -49,8 +50,8 @@ class WeightChart extends StatelessWidget {
                 height: 180,
                 child: LineChart(
                   LineChartData(
-                    minY: weights[0]-1,
-                    maxY: weights[4]+1,
+                    minY: weights.reduce((a, b) => a < b ? a : b) - 1,
+                    maxY: weights.reduce((a, b) => a > b ? a : b) + 1,
                     gridData: const FlGridData(show: false),
                     borderData: FlBorderData(show: false),
                     titlesData: FlTitlesData(
@@ -69,7 +70,8 @@ class WeightChart extends StatelessWidget {
                           interval: 1,
                           getTitlesWidget: (value, meta) {
                             final i = value.toInt();
-                            if (i < 0 || i >= labels.length) const SizedBox();
+                            if (i < 0 || i >= labels.length)
+                              return const SizedBox();
                             final isToday = i == labels.length - 1;
                             return Padding(
                               padding: const EdgeInsets.only(top: 8),

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class ActiveStreakCard extends StatelessWidget {
   final int streakCount;
   final bool isBest;
-  const new({super.key, required this.streakCount, required this.isBest});
+  const ActiveStreakCard({super.key, required this.streakCount, required this.isBest});
 
   @override
   Widget build(BuildContext context) {
