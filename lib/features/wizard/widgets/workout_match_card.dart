@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:optilife_app/core/models/workout_plan.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
 
 class WorkoutMatchCard extends StatelessWidget {
@@ -20,67 +19,7 @@ class WorkoutMatchCard extends StatelessWidget {
     this.compact = false,
     this.buttonTextColor = Colors.white,
     this.onPreview,
-    this.phaseItems,
   });
-
-  factory WorkoutMatchCard.fromPlan(
-    WorkoutPlan plan, {
-    required String location,
-    required String equipment,
-    required Color buttonColor,
-    double? weightKg,
-    String? image,
-    bool topMatch = false,
-    bool compact = false,
-    VoidCallback? onPreview,
-  }) {
-    final ex = plan.exercises;
-    String fmt(double m) =>
-        m == m.roundToDouble() ? '${m.round()}m' : '${m.toStringAsFixed(1)}m';
-
-    final sum = ex.fold<double>(0, (s, e) => s + e.durationMinutes);
-    final avgMet = sum == 0
-        ? 0.0
-        : ex.fold<double>(0, (s, e) => s + e.met * e.durationMinutes) / sum;
-    final kcal = weightKg == null
-        ? null
-        : ex.fold<double>(
-            0,
-            (s, e) => s + e.met * 3.5 * weightKg / 200 * e.durationMinutes,
-          );
-    final middle = ex.length > 2 ? ex.sublist(1, ex.length - 1) : ex;
-    final hasPhases = ex.length > 2;
-
-    return WorkoutMatchCard(
-      title: plan.type,
-      description: plan.circuitInstructions.isNotEmpty
-          ? plan.circuitInstructions.first
-          : middle.take(3).map((e) => e.name).join(', '),
-      duration: '${plan.duration} min',
-      location: location,
-      equipment: equipment,
-      effort: avgMet < 4 ? 'Light' : (avgMet < 6 ? 'Moderate' : 'High'),
-      calories: kcal == null ? '' : '${kcal.round()} kcal',
-      buttonColor: buttonColor,
-      image: image,
-      topMatch: topMatch,
-      compact: compact,
-      onPreview: onPreview,
-      phases: hasPhases,
-      phaseItems: hasPhases
-          ? [
-              (title: ex.first.name, time: fmt(ex.first.durationMinutes)),
-              (
-                title: 'Main',
-                time: fmt(
-                  sum - ex.first.durationMinutes - ex.last.durationMinutes,
-                ),
-              ),
-              (title: ex.last.name, time: fmt(ex.last.durationMinutes)),
-            ]
-          : null,
-    );
-  }
 
   final String title;
   final String description;
@@ -97,7 +36,6 @@ class WorkoutMatchCard extends StatelessWidget {
   final Color buttonColor;
   final Color buttonTextColor;
   final VoidCallback? onPreview;
-  final List<({String title, String time})>? phaseItems;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -205,16 +143,12 @@ class WorkoutMatchCard extends StatelessWidget {
                     color: const Color(0xFFF0F2FF),
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  child: Row(
+                  child: const Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      for (final p in phaseItems ??
-                          const [
-                            (title: 'Warm-up', time: '3m'),
-                            (title: 'Core & Glutes', time: '14m'),
-                            (title: 'Cool-down', time: '3m'),
-                          ])
-                        _WorkoutPhase(title: p.title, time: p.time),
+                      _WorkoutPhase(title: 'Warm-up', time: '3m'),
+                      _WorkoutPhase(title: 'Core & Glutes', time: '14m'),
+                      _WorkoutPhase(title: 'Cool-down', time: '3m'),
                     ],
                   ),
                 ),
@@ -241,6 +175,13 @@ class WorkoutMatchCard extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
+                    //  CustomButton(
+                    //     text: 'Start Workout',
+                    //     onTap: () {
+                    //       context.go(AppRouter.timer);
+                    //     },
+                    //     icon: Icons.arrow_forward,
+                    //   ),
                   ),
                 ),
               ),
