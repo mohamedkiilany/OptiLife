@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart'; // BlocListener / BlocBuilder / context.read
 import 'package:go_router/go_router.dart';
 import 'package:optilife_app/features/auth/cubit/auth_cubit.dart'; // AuthCubit + AuthState + AuthStatus
-import 'package:optilife_app/features/wizard/cubit/selection_cubit.dart'; 
+import 'package:optilife_app/features/wizard/cubit/selection_cubit.dart';
 import 'package:optilife_app/core/router/app_router.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
 import 'package:optilife_app/features/auth/presentation/widgets/auth_form_widgets.dart';
@@ -28,7 +28,6 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
-  
   void _snack(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -59,7 +58,6 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
-  
   void _forgotPassword() {
     if (!_emailLooksValid) {
       _snack('Type your email first, then tap Forgot password');
@@ -78,7 +76,6 @@ class _SignInScreenState extends State<SignInScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-            
               BlocListener<AuthCubit, AuthState>(
                 listenWhen: (previous, current) =>
                     previous.status != current.status,
@@ -86,22 +83,22 @@ class _SignInScreenState extends State<SignInScreen> {
                   switch (state.status) {
                     case AuthStatus.success:
                       final profile = state.profile;
-                    
+
                       if (profile != null) {
                         context.read<SelectionCubit>().loadFromProfile(profile);
                       }
-                     
+
                       context.go(
                         profile?.onboardingCompleted == true
                             ? AppRouter.home
                             : AppRouter.goal,
                       );
-                  
+
                     case AuthStatus.failure:
                     case AuthStatus.resetSent:
                     case AuthStatus.resetting:
                       _snack(state.message ?? '');
-                  
+
                     case AuthStatus.initial:
                     case AuthStatus.loading:
                       break;
@@ -110,38 +107,94 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: const SizedBox.shrink(),
               ),
               const SizedBox(height: 16),
-              Image.asset("assets/images/logo.png", scale: 2), // fake logo
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    'OptiLife',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.navy,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primaryGreen,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 26),
+              // Container(
+              //   width: double.infinity,
+              //   padding: const EdgeInsets.symmetric(
+              //     horizontal: 18,
+              //     vertical: 16,
+              //   ),
+              //   decoration: BoxDecoration(
+              //     gradient: const LinearGradient(
+              //       begin: Alignment.topLeft,
+              //       end: Alignment.bottomRight,
+              //       colors: [Color(0xFFEAF8F1), Color(0xFFF2F5FF)],
+              //     ),
+              //     borderRadius: BorderRadius.circular(24),
+              //     border: Border.all(color: AppColors.primaryGreen.withAlpha(28)),
+              //   ),
+              //   child:
+              //    Row(
+              //     children: [
+              //       Container(
+              //         width: 68,
+              //         height: 68,
+              //         decoration: BoxDecoration(
+              //           color: Colors.white,
+              //           borderRadius: BorderRadius.circular(20),
+              //           boxShadow: [
+              //             BoxShadow(
+              //               color: AppColors.primaryGreen.withAlpha(25),
+              //               blurRadius: 14,
+              //               offset: const Offset(0, 5),
+              //             ),
+              //           ],
+              //         ),
+              //         clipBehavior: Clip.antiAlias,
+              //         child: Image.asset(
+              //           'assets/images/app_logo.jpg',
+              //           fit: BoxFit.cover,
+              //         ),
+              //       ),
+              //       const SizedBox(width: 16),
+              //       Expanded(
+              //         child: Column(
+              //           crossAxisAlignment: CrossAxisAlignment.start,
+              //           children: [
+              //             Text.rich(
+              //               TextSpan(
+              //                 children: [
+              //                   TextSpan(
+              //                     text: 'Opti',
+              //                     style: TextStyle(color: AppColors.navy),
+              //                   ),
+              //                   TextSpan(
+              //                     text: 'Life',
+              //                     style: TextStyle(
+              //                       color: AppColors.primaryGreen,
+              //                     ),
+              //                   ),
+              //                 ],
+              //               ),
+              //               style: const TextStyle(
+              //                 fontSize: 27,
+              //                 height: 1.1,
+              //                 fontWeight: FontWeight.w800,
+              //               ),
+              //             ),
+              //             const SizedBox(height: 5),
+              //             const Text(
+              //               'Your wellness, your way',
+              //               style: TextStyle(
+              //                 color: AppColors.muted,
+              //                 fontSize: 13,
+              //                 fontWeight: FontWeight.w500,
+              //               ),
+              //             ),
+              //           ],
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
+              const SizedBox(height: 18),
               const Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Welcome back 👋',
                   style: TextStyle(
-                    fontSize: 30,
+                    fontSize: 32,
                     fontWeight: FontWeight.w800,
+                    letterSpacing: -0.6,
                     color: AppColors.navy,
                   ),
                 ),
@@ -152,79 +205,101 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: Text(
                   'Sign in to continue your personalized wellness plan.',
                   style: TextStyle(
-                    fontSize: 17,
+                    fontSize: 20,
                     height: 1.5,
-                    fontWeight: FontWeight.w400,
                     color: AppColors.muted,
                   ),
                 ),
               ),
-              const SizedBox(height: 22),
-              authFieldLabel('Email address'),
-              AuthInputField(
-                controller: _emailController,
-                hint: 'you@example.com',
-                icon: Icons.mail_outline_rounded,
-                keyboardType: TextInputType.emailAddress,
-              ),
-              const SizedBox(height: 15),
-              authFieldLabel('Password'),
-              AuthInputField(
-                controller: _passwordController,
-                hint: 'Password',
-                icon: Icons.lock_outline_rounded,
-                obscure: _obscurePassword,
-                trailing: IconButton(
-                  onPressed: () =>
-                      setState(() => _obscurePassword = !_obscurePassword),
-                  icon: Icon(
-                    _obscurePassword
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                  color: const Color(0xFF718071),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Checkbox(
-                    value: _rememberMe,
-                    activeColor: AppColors.primaryGreen,
-                    onChanged: (v) => setState(() => _rememberMe = v ?? false),
-                  ),
-                  const Text(
-                    'Remember me',
-                    style: TextStyle(
-                      color: AppColors.primaryTeal,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 16,
+              const SizedBox(height: 60),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0xFFE8EEE9)),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x0D17243D),
+                      blurRadius: 24,
+                      offset: Offset(0, 10),
                     ),
-                  ),
-                  const Spacer(),
-                
-                  TextButton(
-                    onPressed: _forgotPassword,
-                    child: const Text(
-                      'Forgot password?',
-                      style: TextStyle(
-                        color: AppColors.primaryTeal,
-                        fontWeight: FontWeight.w600,
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    authFieldLabel('Email address'),
+                    AuthInputField(
+                      controller: _emailController,
+                      hint: 'you@example.com',
+                      icon: Icons.mail_outline_rounded,
+                      keyboardType: TextInputType.emailAddress,
+                    ),
+                    const SizedBox(height: 15),
+                    authFieldLabel('Password'),
+                    AuthInputField(
+                      controller: _passwordController,
+                      hint: 'Password',
+                      icon: Icons.lock_outline_rounded,
+                      obscure: _obscurePassword,
+                      trailing: IconButton(
+                        onPressed: () => setState(
+                          () => _obscurePassword = !_obscurePassword,
+                        ),
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                        color: const Color(0xFF718071),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              
-              BlocBuilder<AuthCubit, AuthState>(
-                builder: (context, state) => AuthPrimaryButton(
-                  label: 'Log In',
-                  isLoading: state.status == AuthStatus.loading,
-                  onPressed: _submit,
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Checkbox(
+                          value: _rememberMe,
+                          activeColor: AppColors.primaryGreen,
+                          onChanged: (v) =>
+                              setState(() => _rememberMe = v ?? false),
+                        ),
+                        const Text(
+                          'Remember me',
+                          style: TextStyle(
+                            color: AppColors.primaryTeal,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const Spacer(),
+
+                        TextButton(
+                          onPressed: _forgotPassword,
+                          child: const Text(
+                            'Forgot password?',
+                            style: TextStyle(
+                              color: AppColors.primaryTeal,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+
+                    BlocBuilder<AuthCubit, AuthState>(
+                      builder: (context, state) => AuthPrimaryButton(
+                        label: 'Log In',
+                        isLoading: state.status == AuthStatus.loading,
+                        onPressed: _submit,
+                      ),
+                    ),
+                    const SizedBox(height: 40),
+                  ],
                 ),
               ),
-              const SizedBox(height: 20),
               // Row(
               //   children: [
               //     Expanded(
@@ -301,7 +376,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 children: [
                   const Text(
                     "Don't have an account?",
-                    style: TextStyle(color: AppColors.muted, fontSize: 17),
+                    style: TextStyle(color: AppColors.muted, fontSize: 20),
                   ),
                   TextButton(
                     onPressed: () => context.go(AppRouter.signup),
@@ -310,7 +385,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       style: TextStyle(
                         color: AppColors.primaryTeal,
                         fontWeight: FontWeight.bold,
-                        fontSize: 17,
+                        fontSize: 18,
                       ),
                     ),
                   ),

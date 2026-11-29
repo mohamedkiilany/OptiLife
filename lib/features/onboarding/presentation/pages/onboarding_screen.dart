@@ -8,31 +8,85 @@ class OnboardingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const green = Color(0xFF139A5B);
+    const dark = Color(0xFF0D2A24);
     return Scaffold(
       backgroundColor: const Color(0xFFF9F8FD),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.only(top: 50),
+          padding: const EdgeInsets.only(top: 28),
           child: Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const CircleAvatar(
-                    radius: 20,
-                    backgroundColor: Color(0xFF00783F),
-                    child: Icon(Icons.eco, color: Colors.white, size: 30),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'OptiLife',
-                    style: TextStyle(
-                      color: AppColors.navy,
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.navy.withAlpha(15),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 58,
+                      height: 58,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE5F6EF),
+                        borderRadius: BorderRadius.circular(17),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Image.asset(
+                        'assets/images/app_logo.jpg',
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'Opti',
+                                style: TextStyle(color:dark),
+                              ),
+                              TextSpan(
+                                text: 'Life',
+                                style: TextStyle(color: green),
+                              ),
+                            ],
+                          ),
+                          style: const TextStyle(
+                            fontSize: 27,
+                            height: 1.05,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Wellness, made personal',
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               Expanded(
                 child: SingleChildScrollView(
@@ -80,14 +134,14 @@ class OnboardingScreen extends StatelessWidget {
               ),
               // SizedBox(height: 20,)
               Padding(
-                padding: const EdgeInsets.only(left: 30, right: 30, bottom: 65,),
+                padding: const EdgeInsets.only(left: 30, right: 30, bottom: 50),
                 child: SizedBox(
                   width: double.infinity,
                   height: 60,
                   child: ElevatedButton(
                     onPressed: () => context.go(AppRouter.signin),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor:AppColors.primaryGreen,
+                      backgroundColor: AppColors.primaryGreen,
                       foregroundColor: AppColors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -252,12 +306,12 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Chip(
-        avatar: icon == null
-            ? null
-            : Icon(icon, size: 16, color: const Color(0xFF00783F)),
-        label: Text(label),
-        backgroundColor: const Color(0xFFE9EDFF),
-        side: BorderSide.none,
-        visualDensity: VisualDensity.compact,
-      );
+    avatar: icon == null
+        ? null
+        : Icon(icon, size: 16, color: const Color(0xFF00783F)),
+    label: Text(label),
+    backgroundColor: const Color(0xFFE9EDFF),
+    side: BorderSide.none,
+    visualDensity: VisualDensity.compact,
+  );
 }

@@ -10,6 +10,7 @@ import 'package:optilife_app/features/profile/presentation/pages/profile.dart';
 import 'package:optilife_app/features/profile/presentation/pages/settings.dart';
 import 'package:optilife_app/features/progress/presentation/pages/available_time_screen.dart';
 import 'package:optilife_app/features/progress/presentation/pages/goals_screen.dart';
+import 'package:optilife_app/features/onboarding/presentation/pages/splash_screen.dart';
 import 'package:optilife_app/features/wizard/screens/active_workout_session.dart';
 import 'package:optilife_app/features/wizard/screens/whatcanido.dart';
 import 'package:optilife_app/features/wizard/screens/wizard_step_6.dart';
@@ -20,7 +21,6 @@ import 'package:optilife_app/features/wizard/screens/wizard_ai_generate.dart';
 import 'package:optilife_app/features/workout/presentation/pages/workout_details.dart';
 
 import '../../features/onboarding/presentation/pages/onboarding_screen.dart';
-import '../../features/onboarding/presentation/pages/splash_screen.dart';
 import '../../features/auth/presentation/pages/signin_screen.dart';
 import '../../features/auth/presentation/pages/signup_screen.dart';
 
@@ -47,7 +47,6 @@ class AppRouter {
   static const String timer = '/timer';
   static const String main = '/main';
   static const String setting = '/setting';
-  // static const String active = '/active';
 
   static final GoRouter router = GoRouter(
     initialLocation: splash,
@@ -73,7 +72,7 @@ class AppRouter {
       return null;
     },
     routes: [
-      GoRoute(path: splash, builder: (context, state) => const SplashScreen()),
+      GoRoute(path: splash, builder: (context, state) => const Splash()),
       GoRoute(
         path: onboarding,
         builder: (context, state) => const OnboardingScreen(),
@@ -123,7 +122,6 @@ class AppRouter {
       ),
       GoRoute(path: main, builder: (context, state) => MainScreen()),
       GoRoute(path: setting, builder: (context, state) => Settings()),
-      // GoRoute(path: active, builder: (context, state) => ActiveWorkoutSession(exercises:,)),
     ],
   );
 }
