@@ -398,8 +398,8 @@ class _FridgeScannerPageState extends State<FridgeScannerPage> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        // elevation: 0,
+        // borderRadius: BorderRadius.circular(20),
+        elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: const BorderSide(color: Color(0xFFECEDE8)),
