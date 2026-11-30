@@ -3,20 +3,24 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:optilife_app/core/models/workout.dart';
+import 'package:optilife_app/core/models/workout_plan.dart';
 import 'package:optilife_app/core/router/app_router.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
 import 'package:optilife_app/features/progress/data/progress_repository.dart';
 import 'package:optilife_app/features/wizard/widgets/whatcanidowidgets.dart';
+import 'package:optilife_app/features/workout/presentation/pages/workout_details.dart';
 
 class ActiveWorkoutSession extends StatefulWidget {
   const ActiveWorkoutSession({
     super.key,
     required this.exercises,
     this.initialIndex = 0,
+    this.plan,
   });
 
   final List<Workout> exercises;
   final int initialIndex;
+  final WorkoutPlan? plan;
 
   @override
   State<ActiveWorkoutSession> createState() => _ActiveWorkoutSessionState();
@@ -65,6 +69,7 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
           setState(() {
             currentIndex++;
             remainingSeconds = _durationInSeconds(exercises[currentIndex]);
+            isRunning = false;
           });
         } else {
           t.cancel();
@@ -104,7 +109,6 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
 
   void nextExercise() {
     if (currentIndex < exercises.length - 1) {
-      final wasRunning = isRunning;
       timer?.cancel();
       setState(() {
         currentIndex++;
@@ -112,7 +116,6 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
         isRunning = false;
         remainingSeconds = _durationInSeconds(exercises[currentIndex]);
       });
-      if (wasRunning) startTimer();
     } else {
       timer?.cancel();
       if (mounted) {
@@ -123,7 +126,6 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
 
   void previousExercise() {
     if (currentIndex > 0) {
-      final wasRunning = isRunning;
       timer?.cancel();
       setState(() {
         currentIndex--;
@@ -131,7 +133,6 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
         isRunning = false;
         remainingSeconds = _durationInSeconds(exercises[currentIndex]);
       });
-      if (wasRunning) startTimer();
     }
   }
 
@@ -206,6 +207,23 @@ class _ActiveWorkoutSessionState extends State<ActiveWorkoutSession> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF8FF),
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Workout details',
+          onPressed: () {
+            timer?.cancel();
+            setState(() => isRunning = false);
+            if (widget.plan != null) {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => WorkoutDetailsPage(plan: widget.plan),
+                ),
+              );
+            } else {
+              context.go(AppRouter.workout);
+            }
+          },
+          icon: const Icon(Icons.arrow_back),
+        ),
         title: Text('Exercise ${currentIndex + 1} / ${exercises.length}'),
         centerTitle: true,
         actions: [

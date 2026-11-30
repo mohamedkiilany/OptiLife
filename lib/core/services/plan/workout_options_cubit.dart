@@ -43,7 +43,7 @@ class WorkoutOptionsCubit extends Cubit<WorkoutOptionsState> {
       );
 
       if (!isClosed) {
-        await _historyRepository.saveWorkoutOptions(plans);
+        await _historyRepository.replaceWorkoutOptions(plans);
         emit(
           state.copyWith(
             status: WorkoutOptionsStatus.success,

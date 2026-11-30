@@ -63,13 +63,52 @@ class ProgressRepository {
       final eaten = Map<String, dynamic>.from(
         (data['eatenMeals'] as Map?) ?? const <String, dynamic>{},
       );
-      if (eaten[mealId] == true) return;
-      eaten[mealId] = true;
-      transaction.set(doc, {
-        'meals': 1,
-        'eatenMeals': eaten,
-        'caloriesConsumed': ((data['caloriesConsumed'] as num?)?.toInt() ?? 0) + calories,
-      }, SetOptions(merge: true));
+      if (eaten[mealId] == true || eaten[mealId] is num) return;
+      final updatedCalories =
+          ((data['caloriesConsumed'] as num?)?.toInt() ?? 0) + calories;
+      if (snapshot.exists) {
+        transaction.update(doc, {
+          'meals': 1,
+          'eatenMeals.$mealId': calories,
+          'caloriesConsumed': updatedCalories,
+        });
+      } else {
+        transaction.set(doc, {
+          'meals': 1,
+          'eatenMeals': {mealId: calories},
+          'caloriesConsumed': updatedCalories,
+        });
+      }
+    });
+  }
+
+  Future<void> unmarkMealEaten({
+    required String mealId,
+    required int calories,
+  }) async {
+    final doc = userDoc?.collection('dailyLogs').doc(dateKey(DateTime.now()));
+    if (doc == null) return;
+    await firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(doc);
+      final data = snapshot.data();
+      if (data == null) return;
+      final eaten = Map<String, dynamic>.from(
+        (data['eatenMeals'] as Map?) ?? const <String, dynamic>{},
+      );
+      if (!eaten.containsKey(mealId)) return;
+      final caloriesToRemove = eaten[mealId] is num
+          ? (eaten[mealId] as num).toInt()
+          : calories;
+      eaten.remove(mealId);
+      final currentCalories = (data['caloriesConsumed'] as num?)?.toInt() ?? 0;
+      transaction.update(doc, {
+        'eatenMeals.$mealId': FieldValue.delete(),
+        'caloriesConsumed': (currentCalories - caloriesToRemove).clamp(
+          0,
+          currentCalories,
+        ),
+        if (eaten.isEmpty) 'meals': FieldValue.delete(),
+      });
     });
   }
 

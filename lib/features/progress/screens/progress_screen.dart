@@ -181,36 +181,30 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 //   },
                 // ),
                 StreamBuilder<List<WeightPoint>>(
-  stream: repository.lastWeights(),
-  builder: (context, snapshot) {
+                  stream: repository.lastWeights(),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Text('Error: ${snapshot.error}');
+                    }
 
-    if (snapshot.hasError) {
-      return Text('Error: ${snapshot.error}');
-    }
+                    if (!snapshot.hasData) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
 
-    if (!snapshot.hasData) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
-    }
+                    List<WeightPoint> weights = snapshot.data!;
 
-    List<WeightPoint> weights = snapshot.data!;
+                    if (weights.length != 5) {
+                      return const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text('Log your weight 5 times to see the chart'),
+                      );
+                    }
 
-    print('Number of weights: ${weights.length}');
-    print(weights.map((weight) => weight.kg).toList());
-
-    if (weights.length != 5) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: Text('Log your weight 5 times to see the chart'),
-      );
-    }
-
-    return WeightChart(
-      weights: weights.map((weight) => weight.kg).toList(),
-    );
-  },
-),
+                    return WeightChart(
+                      weights: weights.map((weight) => weight.kg).toList(),
+                    );
+                  },
+                ),
                 IntrinsicHeight(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,

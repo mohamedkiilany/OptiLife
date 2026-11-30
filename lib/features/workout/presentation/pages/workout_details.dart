@@ -35,11 +35,7 @@ class WorkoutDetailsPage extends StatelessWidget {
         scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              context.go(AppRouter.home);
-            }
+            context.go(AppRouter.home);
           },
           icon: const Icon(Icons.arrow_back, color: navy),
         ),
@@ -252,7 +248,8 @@ class WorkoutDetailsPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton(
-                      onPressed: () => context.go(AppRouter.timer,extra: exercises),
+                      onPressed: () =>
+                          context.go(AppRouter.timer, extra: workoutPlan),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: green,
                         foregroundColor: Colors.white,

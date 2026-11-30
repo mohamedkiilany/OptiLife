@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:optilife_app/core/models/workout.dart';
+import 'package:optilife_app/core/models/workout_plan.dart';
 import 'package:optilife_app/core/router/go_router_refresh_stream.dart';
 import 'package:optilife_app/features/final_wizard/pages/fitness_baseline_page.dart';
 import 'package:optilife_app/features/final_wizard/pages/food_avaialbility.dart';
@@ -117,8 +118,10 @@ class AppRouter {
       GoRoute(
         path: timer,
         builder: (context, state) {
-          final exercises = state.extra as List<Workout>? ?? [];
-          return ActiveWorkoutSession(exercises: exercises);
+          final extra = state.extra;
+          final plan = extra is WorkoutPlan ? extra : null;
+          final exercises = plan?.exercises ?? (extra as List<Workout>? ?? []);
+          return ActiveWorkoutSession(exercises: exercises, plan: plan);
         },
       ),
       GoRoute(path: main, builder: (context, state) => MainScreen()),

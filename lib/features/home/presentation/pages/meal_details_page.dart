@@ -459,30 +459,50 @@ class _MealDetailsPageState extends State<MealDetailsPage> {
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      ProgressRepository().markMealEaten(
-                        mealId: meal.type.name,
-                        calories: currentCalories,
+                  child: StreamBuilder<Map<String, dynamic>>(
+                    stream: ProgressRepository().todayLog(),
+                    builder: (context, snapshot) {
+                      final eatenMeals = Map<String, dynamic>.from(
+                        (snapshot.data?['eatenMeals'] as Map?) ??
+                            const <String, dynamic>{},
                       );
-                      Navigator.pop(context);
+                      final isEaten = eatenMeals[meal.type.name] == true ||
+                          eatenMeals[meal.type.name] is num;
+                      return ElevatedButton.icon(
+                        onPressed: () async {
+                          final repository = ProgressRepository();
+                          if (isEaten) {
+                            await repository.unmarkMealEaten(
+                              mealId: meal.type.name,
+                              calories: currentCalories,
+                            );
+                          } else {
+                            await repository.markMealEaten(
+                              mealId: meal.type.name,
+                              calories: currentCalories,
+                            );
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isEaten ? Colors.grey.shade700 : green,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(0, 52),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        icon: Icon(isEaten
+                            ? Icons.undo_rounded
+                            : Icons.check_circle_outline),
+                        label: Text(
+                          isEaten ? 'Cancel Mark as Eaten' : 'Mark as Eaten',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      );
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: green,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(0, 52),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    icon: const Icon(Icons.check_circle_outline),
-                    label: const Text(
-                      'Mark as Eaten',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
                   ),
                 ),
               ],

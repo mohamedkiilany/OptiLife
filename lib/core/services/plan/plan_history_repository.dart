@@ -33,31 +33,34 @@ class PlanHistoryRepository {
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
   Future<void> _createSavedWorkouts(DatabaseExecutor db) => db.execute('''
-    CREATE TABLE saved_workouts (
+    CREATE TABLE IF NOT EXISTS saved_workouts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       day TEXT NOT NULL,
       plan_json TEXT NOT NULL
     )
   ''');
 
-  Future<void> saveWorkoutOptions(List<WorkoutPlan> plans) async {
-    if (plans.isEmpty) return;
+  Future<void> replaceWorkoutOptions(List<WorkoutPlan> plans) async {
     final db = await _db;
-    final batch = db.batch();
-    for (final plan in plans) {
-      batch.insert('saved_workouts', {
-        'day': _day(DateTime.now()),
-        'plan_json': jsonEncode(plan.toJson()),
-      });
-    }
-    await batch.commit(noResult: true);
+    await db.transaction((transaction) async {
+      await transaction.delete('saved_workouts');
+      for (final plan in plans) {
+        await transaction.insert('saved_workouts', {
+          'day': _day(DateTime.now()),
+          'plan_json': jsonEncode(plan.toJson()),
+        });
+      }
+    });
   }
 
   Future<List<WorkoutPlan>> savedWorkouts() async {
     final rows = await (await _db).query('saved_workouts', orderBy: 'id DESC');
     return rows
-        .map((row) => WorkoutPlan.fromJson(
-            Map<String, dynamic>.from(jsonDecode(row['plan_json'] as String))))
+        .map(
+          (row) => WorkoutPlan.fromJson(
+            Map<String, dynamic>.from(jsonDecode(row['plan_json'] as String)),
+          ),
+        )
         .toList();
   }
 
@@ -83,11 +86,10 @@ class PlanHistoryRepository {
 
   Future<void> saveToday(UserPlan plan) async {
     try {
-      await (await _db).insert(
-        'daily_plans',
-        {'day': _day(DateTime.now()), 'plan_json': jsonEncode(plan.toJson())},
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await (await _db).insert('daily_plans', {
+        'day': _day(DateTime.now()),
+        'plan_json': jsonEncode(plan.toJson()),
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
     } catch (error, stackTrace) {
       debugPrint('PlanHistoryRepository.saveToday failed: $error\n$stackTrace');
     }
@@ -103,7 +105,9 @@ class PlanHistoryRepository {
       );
       if (rows.isEmpty) return null;
       return UserPlan.fromJson(
-        Map<String, dynamic>.from(jsonDecode(rows.first['plan_json'] as String)),
+        Map<String, dynamic>.from(
+          jsonDecode(rows.first['plan_json'] as String),
+        ),
       );
     } catch (error, stackTrace) {
       debugPrint('PlanHistoryRepository.getByDate failed: $error\n$stackTrace');
@@ -122,7 +126,9 @@ class PlanHistoryRepository {
         limit: n,
       );
     } catch (error, stackTrace) {
-      debugPrint('PlanHistoryRepository.recentDays query failed: $error\n$stackTrace');
+      debugPrint(
+        'PlanHistoryRepository.recentDays query failed: $error\n$stackTrace',
+      );
       return [];
     }
   }
@@ -132,11 +138,15 @@ class PlanHistoryRepository {
     final plans = <UserPlan>[];
     for (final row in rows) {
       try {
-        plans.add(UserPlan.fromJson(
-          Map<String, dynamic>.from(jsonDecode(row['plan_json'] as String)),
-        ));
+        plans.add(
+          UserPlan.fromJson(
+            Map<String, dynamic>.from(jsonDecode(row['plan_json'] as String)),
+          ),
+        );
       } catch (error, stackTrace) {
-        debugPrint('PlanHistoryRepository could not decode a saved plan: $error\n$stackTrace');
+        debugPrint(
+          'PlanHistoryRepository could not decode a saved plan: $error\n$stackTrace',
+        );
       }
     }
     return plans;
@@ -144,18 +154,25 @@ class PlanHistoryRepository {
 
   Future<List<Map<String, dynamic>>> getRecentWorkouts(int n) async =>
       (await recentDays(n))
-          .map((plan) => {
-                'type': plan.workoutPlan.type,
-                'exercises': plan.workoutPlan.exercises.map((e) => e.name).toList(),
-              })
+          .map(
+            (plan) => {
+              'type': plan.workoutPlan.type,
+              'exercises': plan.workoutPlan.exercises
+                  .map((e) => e.name)
+                  .toList(),
+            },
+          )
           .toList();
 
-  Future<List<List<String>>> getRecentMeals(int n) async => (await recentDays(n))
-      .map((plan) => [
-            plan.mealPlan.breakfast.name,
-            plan.mealPlan.lunch.name,
-            plan.mealPlan.snack.name,
-            plan.mealPlan.dinner.name,
-          ])
-      .toList();
+  Future<List<List<String>>> getRecentMeals(int n) async =>
+      (await recentDays(n))
+          .map(
+            (plan) => [
+              plan.mealPlan.breakfast.name,
+              plan.mealPlan.lunch.name,
+              plan.mealPlan.snack.name,
+              plan.mealPlan.dinner.name,
+            ],
+          )
+          .toList();
 }

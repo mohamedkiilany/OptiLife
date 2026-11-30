@@ -118,19 +118,20 @@ class _WhatCanDoState extends State<WhatCanDo> {
                     setState(() => selectedEnergy = value),
                 onSurpriseMe: _surpriseMe,
               ),
-      const SizedBox(height: 25),
+      const SizedBox(height: 15),
               SizedBox(
                 width: double.infinity,
                 child: TextButton.icon(
                   onPressed: _generate,
                   icon: const Icon(Icons.auto_awesome),
-                  label: const Text('Generate Workouts'),
+                  label: const Text('Generate Workouts',style: TextStyle(fontSize: 18,fontWeight: FontWeight.bold),),
                 ),
               ),
               _MatchesHeading(
-                count: _savedPlans.isNotEmpty
-                    ? _savedPlans.length
-                    : context.watch<WorkoutOptionsCubit>().state.plans.length,
+                count: context.watch<WorkoutOptionsCubit>().state.status ==
+                        WorkoutOptionsStatus.success
+                    ? context.read<WorkoutOptionsCubit>().state.plans.length
+                    : _savedPlans.length,
               ),
               const SizedBox(height: 13),
               BlocListener<WorkoutOptionsCubit, WorkoutOptionsState>(
@@ -141,13 +142,51 @@ class _WhatCanDoState extends State<WhatCanDo> {
                       return const SizedBox(height: 200);
                     }
                     if (state.status == WorkoutOptionsStatus.failure) {
+                      final selection = context.read<SelectionCubit>().state;
+                      final location = selection.environments.isNotEmpty
+                          ? selection.environments.first
+                          : 'Home';
+                      final equipment = selection.equipment ?? 'No equipment';
                       return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(state.errorMessage ?? 'Something went wrong'),
                           TextButton(
                             onPressed: _generate,
                             child: const Text('Retry'),
                           ),
+                          if (_savedPlans.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Your Saved Workouts',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF182238),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            for (var i = 0; i < _savedPlans.length; i++) ...[
+                              WorkoutMatchCard.fromPlan(
+                                _savedPlans[i],
+                                location: location,
+                                equipment: equipment,
+                                weightKg: selection.weightKg?.toDouble(),
+                                buttonColor: AppColors.darkGreen,
+                                topMatch: i == 0,
+                                onPreview: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => WorkoutDetailsPage(
+                                      plan: _savedPlans[i],
+                                      weightKg:
+                                          selection.weightKg?.toDouble() ?? 70,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 13),
+                            ],
+                          ],
                         ],
                       );
                     }
@@ -156,9 +195,9 @@ class _WhatCanDoState extends State<WhatCanDo> {
                         ? selection.environments.first
                         : 'Home';
                     final equipment = selection.equipment ?? 'No equipment';
-                    final plans = _savedPlans.isNotEmpty
-                        ? _savedPlans
-                        : state.plans;
+                    final plans = state.status == WorkoutOptionsStatus.success
+                        ? state.plans
+                        : _savedPlans;
                     return Column(
                       children: [
                         for (var i = 0; i < plans.length; i++) ...[

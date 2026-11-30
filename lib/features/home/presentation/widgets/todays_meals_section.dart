@@ -79,7 +79,25 @@ class TodaysMealsSection extends StatelessWidget {
                         title: meals[index].name,
                         minutes: meals[index].prepMinutes,
                         calories: meals[index].calories,
-                        selected: eatenMeals[meals[index].type.name] == true,
+                        selected:
+                            eatenMeals[meals[index].type.name] == true ||
+                            eatenMeals[meals[index].type.name] is num,
+                        onTap: () {
+                          final meal = meals[index];
+                          final repository = ProgressRepository();
+                          if (eatenMeals[meal.type.name] == true ||
+                              eatenMeals[meal.type.name] is num) {
+                            repository.unmarkMealEaten(
+                              mealId: meal.type.name,
+                              calories: meal.calories,
+                            );
+                          } else {
+                            repository.markMealEaten(
+                              mealId: meal.type.name,
+                              calories: meal.calories,
+                            );
+                          }
+                        },
                         onDetailsTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => MealDetailsPage(meal: meals[index]),
