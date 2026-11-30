@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:optilife_app/core/models/workout_plan.dart';
+import 'package:optilife_app/core/services/plan/plan_history_repository.dart';
 import 'package:optilife_app/core/services/plan/workout_options_cubit.dart';
 import 'package:optilife_app/core/services/plan/workout_options_state.dart';
 import 'package:optilife_app/features/wizard/cubit/selection_cubit.dart';
@@ -21,13 +23,19 @@ class WhatCanDo extends StatefulWidget {
 class _WhatCanDoState extends State<WhatCanDo> {
   String selectedTime = '20';
   String selectedEnergy = 'normal';
+  List<WorkoutPlan> _savedPlans = [];
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadSavedPlans());
   }
 
-  void _load() {
+  Future<void> _loadSavedPlans() async {
+    final plans = await context.read<PlanHistoryRepository>().savedWorkouts();
+    if (mounted) setState(() => _savedPlans = plans);
+  }
+
+  void _generate() {
     if (!mounted) return;
     final selection = context.read<SelectionCubit>().state;
     final minutes = int.tryParse(selectedTime.replaceAll('+', '')) ?? 30;
@@ -63,6 +71,7 @@ class _WhatCanDoState extends State<WhatCanDo> {
       _dialogOpen = false;
       Navigator.of(context).pop();
     }
+    if (state.status == WorkoutOptionsStatus.success) _loadSavedPlans();
   }
 
   @override
@@ -104,63 +113,77 @@ class _WhatCanDoState extends State<WhatCanDo> {
                 selectedEnergy: selectedEnergy,
                 onTimeChanged: (value) {
                   setState(() => selectedTime = value);
-                  _load();
                 },
                 onEnergyChanged: (value) =>
                     setState(() => selectedEnergy = value),
                 onSurpriseMe: _surpriseMe,
               ),
-              const SizedBox(height: 25),
-              _MatchesHeading(),
+      const SizedBox(height: 25),
+              SizedBox(
+                width: double.infinity,
+                child: TextButton.icon(
+                  onPressed: _generate,
+                  icon: const Icon(Icons.auto_awesome),
+                  label: const Text('Generate Workouts'),
+                ),
+              ),
+              _MatchesHeading(
+                count: _savedPlans.isNotEmpty
+                    ? _savedPlans.length
+                    : context.watch<WorkoutOptionsCubit>().state.plans.length,
+              ),
               const SizedBox(height: 13),
               BlocListener<WorkoutOptionsCubit, WorkoutOptionsState>(
                 listener: _onState,
                 child: BlocBuilder<WorkoutOptionsCubit, WorkoutOptionsState>(
-                builder: (context, state) {
-                  if (state.status == WorkoutOptionsStatus.loading) {
-                    return const SizedBox(height: 200);
-                  }
-                  if (state.status == WorkoutOptionsStatus.failure) {
+                  builder: (context, state) {
+                    if (state.status == WorkoutOptionsStatus.loading) {
+                      return const SizedBox(height: 200);
+                    }
+                    if (state.status == WorkoutOptionsStatus.failure) {
+                      return Column(
+                        children: [
+                          Text(state.errorMessage ?? 'Something went wrong'),
+                          TextButton(
+                            onPressed: _generate,
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      );
+                    }
+                    final selection = context.read<SelectionCubit>().state;
+                    final location = selection.environments.isNotEmpty
+                        ? selection.environments.first
+                        : 'Home';
+                    final equipment = selection.equipment ?? 'No equipment';
+                    final plans = _savedPlans.isNotEmpty
+                        ? _savedPlans
+                        : state.plans;
                     return Column(
                       children: [
-                        Text(state.errorMessage ?? 'Something went wrong'),
-                        TextButton(
-                          onPressed: _load,
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    );
-                  }
-                  final selection = context.read<SelectionCubit>().state;
-                  final location = selection.environments.isNotEmpty
-                      ? selection.environments.first
-                      : 'Home';
-                  final equipment = selection.equipment ?? 'No equipment';
-                  return Column(
-                    children: [
-                      for (var i = 0; i < state.plans.length; i++) ...[
-                        WorkoutMatchCard.fromPlan(
-                          state.plans[i],
-                          location: location,
-                          equipment: equipment,
-                          weightKg: selection.weightKg?.toDouble(),
-                          buttonColor: AppColors.darkGreen,
-                          topMatch: i == 0,
-                          onPreview: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => WorkoutDetailsPage(
-                                plan: state.plans[i],
-                                weightKg:
-                                    selection.weightKg?.toDouble() ?? 70,
+                        for (var i = 0; i < plans.length; i++) ...[
+                          WorkoutMatchCard.fromPlan(
+                            plans[i],
+                            location: location,
+                            equipment: equipment,
+                            weightKg: selection.weightKg?.toDouble(),
+                            buttonColor: AppColors.darkGreen,
+                            topMatch: i == 0,
+                            onPreview: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => WorkoutDetailsPage(
+                                  plan: plans[i],
+                                  weightKg:
+                                      selection.weightKg?.toDouble() ?? 70,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 13),
+                          const SizedBox(height: 13),
+                        ],
                       ],
-                    ],
-                  );
-                },
+                    );
+                  },
                 ),
               ),
               const ConsistencyTip(),
@@ -219,11 +242,15 @@ class _MatcherIntro extends StatelessWidget {
 }
 
 class _MatchesHeading extends StatelessWidget {
+  const _MatchesHeading({required this.count});
+
+  final int count;
+
   @override
-  Widget build(BuildContext context) => const Row(
+  Widget build(BuildContext context) => Row(
     children: [
       Text(
-        "Today's Matches",
+        'Your Saved Workouts',
         style: TextStyle(
           fontSize: 17,
           fontWeight: FontWeight.w800,
@@ -231,7 +258,7 @@ class _MatchesHeading extends StatelessWidget {
         ),
       ),
       SizedBox(width: 9),
-      _MatchCount(),
+      _MatchCount(count: count),
       Spacer(),
       Text(
         'Zero equipment needed',
@@ -242,7 +269,9 @@ class _MatchesHeading extends StatelessWidget {
 }
 
 class _MatchCount extends StatelessWidget {
-  const _MatchCount();
+  const _MatchCount({required this.count});
+
+  final int count;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -251,11 +280,11 @@ class _MatchCount extends StatelessWidget {
       color: Color(0xFFD8F4E6),
       shape: BoxShape.circle,
     ),
-    child: const Text(
-      '3',
-      style: TextStyle(
-        color: Color(0xFF007333),
-        fontSize: 11,
+    child: Text(
+      '$count',
+      style: const TextStyle(
+        color: AppColors.darkGreen,
+        fontSize: 13,
         fontWeight: FontWeight.w700,
       ),
     ),

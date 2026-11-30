@@ -19,4 +19,11 @@ class Workout {
       instructions: json['instructions'] as String,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'met': met,
+        'duration_minutes': durationMinutes,
+        'instructions': instructions,
+      };
 }

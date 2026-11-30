@@ -41,4 +41,16 @@ class Meal {
       fat: (json['fat_g'] as num).toDouble(),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'meal_type': type.name,
+        'name': name,
+        'calories': calories,
+        'ingredients': ingredients,
+        'steps': steps,
+        'prep_minutes': prepMinutes,
+        'protein_g': protein,
+        'carbs_g': carbs,
+        'fat_g': fat,
+      };
 }

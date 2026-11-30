@@ -42,6 +42,37 @@ class ProgressRepository {
     }, SetOptions(merge: true));
   }
 
+  Stream<Map<String, dynamic>> todayLog() {
+    if (userDoc == null) return const Stream.empty();
+    return userDoc!
+        .collection('dailyLogs')
+        .doc(dateKey(DateTime.now()))
+        .snapshots()
+        .map((snapshot) => snapshot.data() ?? <String, dynamic>{});
+  }
+
+  Future<void> markMealEaten({
+    required String mealId,
+    required int calories,
+  }) async {
+    final doc = userDoc?.collection('dailyLogs').doc(dateKey(DateTime.now()));
+    if (doc == null) return;
+    await firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(doc);
+      final data = snapshot.data() ?? <String, dynamic>{};
+      final eaten = Map<String, dynamic>.from(
+        (data['eatenMeals'] as Map?) ?? const <String, dynamic>{},
+      );
+      if (eaten[mealId] == true) return;
+      eaten[mealId] = true;
+      transaction.set(doc, {
+        'meals': 1,
+        'eatenMeals': eaten,
+        'caloriesConsumed': ((data['caloriesConsumed'] as num?)?.toInt() ?? 0) + calories,
+      }, SetOptions(merge: true));
+    });
+  }
+
   Future<void> logWeight(double kg) async {
     if (userDoc == null) return;
     String today = dateKey(DateTime.now());

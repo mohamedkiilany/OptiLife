@@ -7,6 +7,7 @@ import 'package:optilife_app/features/home/presentation/pages/meal_details_page.
 import 'package:optilife_app/features/home/presentation/widgets/meal_card.dart';
 import 'package:optilife_app/core/services/plan/user_plan_cubit.dart';
 import 'package:optilife_app/core/services/plan/user_plan_state.dart';
+import 'package:optilife_app/features/progress/data/progress_repository.dart';
 
 class TodaysMealsSection extends StatelessWidget {
   const TodaysMealsSection({super.key});
@@ -17,6 +18,7 @@ class TodaysMealsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Row(
+          
           children: [
             Icon(Icons.restaurant, color: Color(0xFFEF9900)),
             SizedBox(width: 8),
@@ -24,25 +26,14 @@ class TodaysMealsSection extends StatelessWidget {
               "Today's Meals",
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 22),
             ),
-            Spacer(),
-            Text(
-              'Swap',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-                color: Color(0xFF006E2F),
-              ),
-            ),
-            SizedBox(width: 6),
-            Icon(Icons.swap_horiz, color: AppColors.darkGreen),
           ],
         ),
         const SizedBox(height: 4),
         const Text(
           'Prepared for low cost & quick prep',
           style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
             color: AppColors.muted,
           ),
         ),
@@ -70,22 +61,32 @@ class TodaysMealsSection extends StatelessWidget {
                 mealPlan.snack,
                 mealPlan.dinner,
               ];
-              return ListView.separated(
-                separatorBuilder: (context, index) => SizedBox(width: 10),
-                scrollDirection: Axis.horizontal,
-                itemCount: meals.length,
-                itemBuilder: (BuildContext context, int index) {
-                  return MealCard(
-                    imagePath: 'assets/images/tuna_chickpea.png',
-                    mealType: meals[index].type.name,
-                    title: meals[index].name,
-                    minutes: meals[index].prepMinutes,
-                    calories: meals[index].calories,
-                    onDetailsTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => MealDetailsPage(meal: meals[index]),
-                      ),
-                    ),
+              return StreamBuilder<Map<String, dynamic>>(
+                stream: ProgressRepository().todayLog(),
+                builder: (context, logSnapshot) {
+                  final eatenMeals = Map<String, dynamic>.from(
+                    (logSnapshot.data?['eatenMeals'] as Map?) ??
+                        const <String, dynamic>{},
+                  );
+                  return ListView.separated(
+                    separatorBuilder: (context, index) => SizedBox(width: 10),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: meals.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      return MealCard(
+                        imagePath: 'assets/images/tuna_chickpea.png',
+                        mealType: meals[index].type.name,
+                        title: meals[index].name,
+                        minutes: meals[index].prepMinutes,
+                        calories: meals[index].calories,
+                        selected: eatenMeals[meals[index].type.name] == true,
+                        onDetailsTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => MealDetailsPage(meal: meals[index]),
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
               );

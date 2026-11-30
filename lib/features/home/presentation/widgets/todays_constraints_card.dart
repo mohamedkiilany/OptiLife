@@ -100,13 +100,13 @@ class TodaysConstraintsCard extends StatelessWidget {
                     'foreground': AppColors.darkGreen,
                   };
                 }),
-                // if (state.budget != null)
-                //   {
-                //     'emoji': '💰',
-                //     'label': '\$${state.budget!.toStringAsFixed(2)} budget',
-                //     'background': budgetBg,
-                //     'foreground': budgetFg,
-                //   },
+                if (state.budget != null)
+                  {
+                    'emoji': '💰',
+                    'label': '${state.budget!} budget',
+                    'background': greenBg,
+                    'foreground': AppColors.darkGreen,
+                  },
                 if (state.equipment != null)
                   {
                     'emoji': equipmentLabels[state.equipment]?['emoji'] ?? '🧰',

@@ -165,7 +165,9 @@ class OptiLifeApiService {
         'Time: $time mins. '
         'Environment: $environment. '
         'Equipment: $equipment. '
-        'Recent workouts (newest day first): $recentWorkoutsJson.';
+        'Recent workouts (newest day first): $recentWorkoutsJson. '
+        'Create workouts that differ from these recent workouts, especially '
+        'the most recent day, by changing the workout type and exercise selection.';
 
     return fetchWorkouts(prompt, cancelToken: cancelToken);
   }

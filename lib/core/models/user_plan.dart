@@ -20,4 +20,9 @@ class UserPlan {
       ),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'workout_plan': workoutPlan.toJson(),
+        'meal_plan': mealPlan.toJson(),
+      };
 }

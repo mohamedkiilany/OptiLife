@@ -20,5 +20,5 @@ class AppColors {
   static const Color darkText = Color(0xFF172A45);
   static const Color badge = Color(0xFFE0E4FF);
   static const Color background = Color(0xFFF7F6FF);
-  static const Color secondaryText = Color(0xFF0475569);
+  static const Color secondaryText = Color.fromARGB(239, 71, 85, 105);
 }

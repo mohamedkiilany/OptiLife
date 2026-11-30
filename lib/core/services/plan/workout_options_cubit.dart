@@ -1,14 +1,17 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:optilife_app/core/services/optilife_api_service.dart';
+import 'package:optilife_app/core/services/plan/plan_history_repository.dart';
 import 'package:optilife_app/features/profile/model/user_profile.dart';
 import 'workout_options_state.dart';
 
 class WorkoutOptionsCubit extends Cubit<WorkoutOptionsState> {
   final OptiLifeApiService _apiService;
+  final PlanHistoryRepository _historyRepository;
   CancelToken? _cancelToken;
 
-  WorkoutOptionsCubit(this._apiService) : super(const WorkoutOptionsState());
+  WorkoutOptionsCubit(this._apiService, this._historyRepository)
+      : super(const WorkoutOptionsState());
 
   Future<void> generateWorkouts({
     required UserProfile profile,
@@ -21,6 +24,12 @@ class WorkoutOptionsCubit extends Cubit<WorkoutOptionsState> {
     emit(state.copyWith(status: WorkoutOptionsStatus.loading, clearError: true));
 
     try {
+      final recent = recentWorkouts.isEmpty
+          ? [
+              ...await _historyRepository.getRecentWorkouts(1),
+              ...await _historyRepository.workoutsBeforeToday(),
+            ]
+          : recentWorkouts;
       final plans = await _apiService.generateWorkouts(
         goal: profile.goal ?? 'Maintain Weight',
         level: profile.fitnessLevel ?? 'Beginner',
@@ -29,11 +38,12 @@ class WorkoutOptionsCubit extends Cubit<WorkoutOptionsState> {
             ? profile.environments.first
             : 'Home',
         equipment: profile.equipment ?? 'None',
-        recentWorkouts: recentWorkouts,
+        recentWorkouts: recent,
         cancelToken: _cancelToken,
       );
 
       if (!isClosed) {
+        await _historyRepository.saveWorkoutOptions(plans);
         emit(
           state.copyWith(
             status: WorkoutOptionsStatus.success,

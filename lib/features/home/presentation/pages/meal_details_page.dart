@@ -95,13 +95,13 @@ class _MealDetailsPageState extends State<MealDetailsPage> {
           ],
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: CircleAvatar(
-              backgroundColor: lightBlue,
-              child: Icon(Icons.person, color: navy),
-            ),
-          ),
+          // Padding(
+          //   padding: const EdgeInsets.only(right: 16),
+          //   child: CircleAvatar(
+          //     backgroundColor: lightBlue,
+          //     child: Icon(Icons.person, color: navy),
+          //   ),
+          // ),
         ],
       ),
       body: Column(
@@ -123,23 +123,23 @@ class _MealDetailsPageState extends State<MealDetailsPage> {
                           fit: BoxFit.cover,
                         ),
                       ),
-                      Positioned(
-                        top: 12,
-                        right: 12,
-                        child: Row(
-                          children: [
-                            MealCircleIcon(
-                              icon: Icons.favorite_border,
-                              color: navy,
-                            ),
-                            const SizedBox(width: 8),
-                            MealCircleIcon(
-                              icon: Icons.share_outlined,
-                              color: navy,
-                            ),
-                          ],
-                        ),
-                      ),
+                      // Positioned(
+                      //   top: 12,
+                      //   right: 12,
+                      //   child: Row(
+                      //     children: [
+                      //       MealCircleIcon(
+                      //         icon: Icons.favorite_border,
+                      //         color: navy,
+                      //       ),
+                      //       const SizedBox(width: 8),
+                      //       MealCircleIcon(
+                      //         icon: Icons.share_outlined,
+                      //         color: navy,
+                      //       ),
+                      //     ],
+                      //   ),
+                      // ),
                       Positioned(
                         left: 12,
                         bottom: 12,
@@ -461,7 +461,11 @@ class _MealDetailsPageState extends State<MealDetailsPage> {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: () {
-                      ProgressRepository().markToday('meals');
+                      ProgressRepository().markMealEaten(
+                        mealId: meal.type.name,
+                        calories: currentCalories,
+                      );
+                      Navigator.pop(context);
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: green,

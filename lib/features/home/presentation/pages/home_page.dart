@@ -3,8 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:optilife_app/core/services/plan/user_plan_cubit.dart';
 import 'package:optilife_app/features/wizard/cubit/selection_cubit.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:optilife_app/core/router/app_router.dart';
 import 'package:optilife_app/core/theme/app_colors.dart';
 import 'package:intl/intl.dart';
 import 'package:optilife_app/features/home/presentation/widgets/calorie_progress_card.dart';
@@ -18,21 +16,44 @@ import 'package:optilife_app/features/home/presentation/widgets/recovery_tip_car
 import 'package:optilife_app/features/home/presentation/widgets/todays_constraints_card.dart';
 import 'package:optilife_app/features/home/presentation/widgets/todays_meals_section.dart';
 import 'package:optilife_app/features/progress/data/progress_repository.dart';
+import 'package:optilife_app/features/profile/data/profile_repository.dart';
+import 'package:optilife_app/features/workout/presentation/pages/workout_details.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({super.key,this.weightKg=70});
+    final double weightKg;
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
+
   @override
   void initState() {
     super.initState();
+    _loadProfileAndPlan();
+  }
+
+  Future<void> _loadProfileAndPlan() async {
     final s = context.read<SelectionCubit>().state;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null) {
+      try {
+        final profile = await context.read<ProfileRepository>().fetch(uid);
+        if (!mounted) return;
+        if (profile != null) context.read<SelectionCubit>().loadFromProfile(profile);
+      } catch (_) {
+        // Keep the current selection values and continue with the local state.
+      }
+    }
+    if (!mounted) return;
+    final selection = context.read<SelectionCubit>().state;
     context.read<UserPlanCubit>().ensureTodayPlan(
-      profile: s.toProfile(name: s.name ?? '', email: s.email ?? ''),
+      profile: selection.toProfile(
+        name: selection.name ?? s.name ?? '',
+        email: selection.email ?? s.email ?? '',
+      ),
     );
   }
 
@@ -132,7 +153,7 @@ class _HomePageState extends State<HomePage> {
                 color: AppColors.white,
                 child: Column(
                   children: [
-                    const PlanBanner(),
+                    PlanBanner(weightKg: widget.weightKg),
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -156,7 +177,12 @@ class _HomePageState extends State<HomePage> {
                       child: CustomButton(
                         text: 'Start Workout',
                         onTap: () {
-                          context.go(AppRouter.timer);
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  WorkoutDetailsPage(weightKg: widget.weightKg),
+                            ),
+                          );
                         },
                         icon: Icons.arrow_forward,
                       ),
@@ -208,9 +234,24 @@ class _HomePageState extends State<HomePage> {
                         children: [
                           Expanded(
                             flex: 5,
-                            child: CalorieProgressCard(
-                              currentCalories: 1210,
-                              goalCalories: 1800,
+                            child: StreamBuilder<Map<String, dynamic>>(
+                              stream: ProgressRepository().todayLog(),
+                              builder: (context, snapshot) =>
+                                  CalorieProgressCard(
+                                    currentCalories:
+                                        (snapshot.data?['caloriesConsumed']
+                                                as num?)
+                                            ?.toInt() ??
+                                        0,
+                                    goalCalories:
+                                        context
+                                            .watch<UserPlanCubit>()
+                                            .state
+                                            .plan
+                                            ?.mealPlan
+                                            .targetCalories ??
+                                        1800,
+                                  ),
                             ),
                           ),
                           const SizedBox(width: 10),

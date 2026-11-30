@@ -37,4 +37,11 @@ class MealPlan {
       dinner: findMeal(MealType.dinner),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'meals': [breakfast, lunch, snack, dinner].map((m) => m.toJson()).toList(),
+        'target_calories': targetCalories,
+        'total_plan_calories': totalPlanCalories,
+        'budget_level': budgetLevel,
+      };
 }

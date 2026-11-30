@@ -3,14 +3,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:optilife_app/core/constants/test_data.dart';
 import 'package:optilife_app/core/models/user_plan.dart';
 import 'package:optilife_app/core/services/optilife_api_service.dart';
+import 'package:optilife_app/core/services/plan/plan_history_repository.dart';
 import 'package:optilife_app/features/profile/model/user_profile.dart';
 import 'user_plan_state.dart';
 
 class UserPlanCubit extends Cubit<UserPlanState> {
   final OptiLifeApiService _apiService;
+  final PlanHistoryRepository _historyRepository;
   CancelToken? _cancelToken;
 
-  UserPlanCubit(this._apiService, {UserPlan? initialPlan})
+  UserPlanCubit(this._apiService, this._historyRepository, {UserPlan? initialPlan})
       : super(
           UserPlanState(
             status: initialPlan != null
@@ -30,22 +32,25 @@ class UserPlanCubit extends Cubit<UserPlanState> {
     );
   }
 
-  DateTime? _planDay;
-
-  bool get hasTodayPlan {
-    final d = _planDay;
-    final now = DateTime.now();
-    return state.plan != null &&
-        d != null &&
-        d.year == now.year &&
-        d.month == now.month &&
-        d.day == now.day;
-  }
-
   Future<void> ensureTodayPlan({required UserProfile profile}) async {
-    if (state.status == UserPlanStatus.loading || hasTodayPlan) return;
-    await generatePlan(profile: profile);
-    if (state.status == UserPlanStatus.success) _planDay = DateTime.now();
+    if (state.status == UserPlanStatus.loading) return;
+    final today = DateTime.now();
+    final saved = await _historyRepository.getByDate(today);
+    if (saved != null) {
+      if (!isClosed) {
+        emit(state.copyWith(
+          status: UserPlanStatus.success,
+          plan: saved,
+          clearError: true,
+        ));
+      }
+      return;
+    }
+    await generatePlan(
+      profile: profile,
+      recentWorkouts: await _historyRepository.getRecentWorkouts(2),
+      recentMeals: await _historyRepository.getRecentMeals(2),
+    );
   }
 
   Future<void> generatePlan({
@@ -91,6 +96,7 @@ class UserPlanCubit extends Cubit<UserPlanState> {
             plan: plan,
           ),
         );
+        await _historyRepository.saveToday(plan);
       }
     } catch (e) {
       if (_cancelToken?.isCancelled ?? false) return;

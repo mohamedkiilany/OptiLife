@@ -25,4 +25,11 @@ class WorkoutPlan {
           .toList(),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'type': type,
+        'duration_minutes': duration,
+        'circuit_instructions': circuitInstructions,
+        'exercises': exercises.map((e) => e.toJson()).toList(),
+      };
 }
