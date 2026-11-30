@@ -94,14 +94,14 @@ class AuthPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    height: 68,
+    height: 58,
     child: ElevatedButton(
       onPressed: isLoading ? null : onPressed,
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primaryGreen,
         disabledBackgroundColor: AppColors.primaryGreen,
         foregroundColor: AppColors.bgLight,
-        elevation: 3,
+        elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
       ),
       child: isLoading

@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -48,6 +49,50 @@ class AuthCubit extends Cubit<AuthState> {
           message: 'Something went wrong. Please try again.',
         ),
       );
+    }
+  }
+
+  Future<void> signInWithGoogle() async {
+    emit(AuthState(status: AuthStatus.loading));
+    try {
+      final user = await authRepository.signInWithGoogle();
+      var profile = await profileRepository.fetch(user.uid);
+      if (profile == null) {
+        await profileRepository.createInitial(
+          uid: user.uid,
+          name: user.displayName ?? 'User',
+          email: user.email ?? '',
+        );
+        profile = await profileRepository.fetch(user.uid);
+      }
+      emit(AuthState(status: AuthStatus.success, profile: profile));
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        emit(AuthState());
+      } else {
+        emit(AuthState(
+          status: AuthStatus.failure,
+          message: 'Google sign-in failed. Please try again.',
+        ));
+      }
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'popup-closed-by-user' ||
+          e.code == 'cancelled' ||
+          e.code == 'canceled') {
+        emit(AuthState());
+      } else {
+        emit(AuthState(status: AuthStatus.failure, message: authMessage(e.code)));
+      }
+    } on FirebaseException {
+      emit(AuthState(
+        status: AuthStatus.failure,
+        message: 'Could not load your profile. Check your connection and try again.',
+      ));
+    } catch (_) {
+      emit(AuthState(
+        status: AuthStatus.failure,
+        message: 'Google sign-in failed. Please try again.',
+      ));
     }
   }
 
@@ -145,7 +190,10 @@ class AuthCubit extends Cubit<AuthState> {
         return 'No internet connection.';
 
       case 'operation-not-allowed':
-        return 'Email/password sign-in is not enabled in Firebase.';
+        return 'This sign-in method is not enabled in Firebase.';
+
+      case 'account-exists-with-different-credential':
+        return 'An account with this email already uses a different sign-in method.';
 
       default:
         return 'Authentication failed.';

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:optilife_app/features/home/presentation/pages/assistant_page.dart';
 import 'package:optilife_app/features/home/presentation/pages/home_page.dart';
 import 'package:optilife_app/features/home/presentation/widgets/custom_bottom_nav.dart';
 import 'package:optilife_app/features/profile/presentation/pages/profile.dart';
@@ -39,6 +40,7 @@ void initState() {
           setState(() {
             currentIndex = index;
           });
+          
         },
       ),
     );
@@ -54,14 +56,14 @@ class ProgressPage extends StatelessWidget {
   }
 }
 
-class AssistantPage extends StatelessWidget {
-  const AssistantPage({super.key});
+// class AssistantPage extends StatelessWidget {
+//   const AssistantPage({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return const Center(child: Text('Assistant Page'));
-  }
-}
+//   @override
+//   Widget build(BuildContext context) {
+//     return const Center(child: Text('Assistant Page'));
+//   }
+// }
 
 // class PlanPage extends StatelessWidget {
 //   const PlanPage({super.key});
